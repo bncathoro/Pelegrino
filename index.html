@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Peregrino • Operação de Carnes & Produção</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0c0a09; color: #f5f5f4; font-family: system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1c1917; }
+    ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 3px; }
+    .tab-active { background-color: #f59e0b; color: #0c0a09; font-weight: 700; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-14">
+
+  <!-- Cabeçalho + Menu de Três Pontinhos -->
+  <header class="sticky top-0 z-30 bg-stone-950/95 backdrop-blur border-b border-stone-800 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-stone-950 font-black flex items-center justify-center text-sm shadow">EP</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-stone-100 leading-tight">EL PEREGRINO</h1>
+          <p class="text-[11px] text-stone-400">Operação de Carnes, Fechamento & ADM</p>
+        </div>
+      </div>
+
+      <!-- Menu 3 Pontinhos -->
+      <div class="relative">
+        <button id="btnThreeDots" onclick="toggleMenuDots(event)" aria-label="Menu de navegação"
+          class="p-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+          </svg>
+          <span class="text-xs font-semibold hidden sm:inline">Menu</span>
+        </button>
+        <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-stone-900 border border-stone-700 shadow-2xl py-2 z-50">
+          <button onclick="setTab('dashboard')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 flex items-center justify-between cursor-pointer"><span>📊 Dashboard & Alertas</span></button>
+          <button onclick="setTab('nf')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 flex items-center justify-between cursor-pointer"><span>🧾 1. Entrada de NF (Multi-Cortes)</span></button>
+          <button onclick="setTab('abertura')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 flex items-center justify-between cursor-pointer"><span>📦 2. Abertura de Caixa</span></button>
+          <button onclick="setTab('camara')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 flex items-center justify-between cursor-pointer"><span>❄️ 3. Câmara Fria</span></button>
+          <button onclick="setTab('eli')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 flex items-center justify-between cursor-pointer"><span>🧊 4. Geladeira do Eli</span></button>
+          <button onclick="setTab('fechamento')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 flex items-center justify-between cursor-pointer"><span>🔥 5. Fechamento, Perdas & Vendas</span></button>
+          <div class="my-1 border-t border-stone-800"></div>
+          <button onclick="setTab('adm')" class="w-full text-left px-4 py-2.5 text-xs text-amber-400 font-semibold hover:bg-stone-800 flex items-center justify-between cursor-pointer"><span>🔐 Área ADM</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra Rápida de Abas -->
+    <nav class="max-w-6xl mx-auto mt-3 flex gap-1.5 overflow-x-auto pb-1" id="navTabs">
+      <button data-tab="dashboard" onclick="setTab('dashboard')" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">📊 Dashboard</button>
+      <button data-tab="nf" onclick="setTab('nf')" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">1. Entrada NF</button>
+      <button data-tab="abertura" onclick="setTab('abertura')" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">2. Abertura Caixa</button>
+      <button data-tab="camara" onclick="setTab('camara')" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">3. Câmara Fria</button>
+      <button data-tab="eli" onclick="setTab('eli')" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">4. Geladeira Eli</button>
+      <button data-tab="fechamento" onclick="setTab('fechamento')" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">5. Fechamento & Vendas</button>
+      <button data-tab="adm" onclick="setTab('adm')" class="nav-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-amber-400 border border-stone-800 cursor-pointer">🔐 ADM</button>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main id="app" class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 space-y-6"></main>
+
+  <!-- Modal Dinâmico -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div id="modalBox" class="bg-stone-900 border border-stone-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'el_peregrino_operacao_completa_v4';
+    const ADM_PASS = '990992';
+    const DEFAULT_CORTES = ['Ancho', 'Chorizo', 'Picanha', 'Fraldinha'];
+    const DEFAULT_FORNECEDORES = ['Frigorífico Boi Nobre', 'Casa de Carnes Central'];
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+    let admUnlocked = false;
+
+    // Rascunho de Múltiplos Cortes na NF
+    let nfDraftItens = [{ corte: 'Ancho', qtdCaixas: 1, pesoKg: '' }];
+
+    // Estado da Abertura de Caixa
+    let aberturaCaixaKey = '';
+    let aberturaQtd = 5;
+    let aberturaInicio = 1;
+    let aberturaPesos = {};
+
+    // Data selecionada no Fechamento Diário
+    let fechamentoData = todayISO();
+
+    function getInitialState() {
+      return {
+        cortes: [...DEFAULT_CORTES],
+        fornecedores: [...DEFAULT_FORNECEDORES],
+        // Cada NF tem itens: [{ id, corte, qtdCaixas, pesoKg, caixasAbertas }]
+        nfs: [],
+        // Peças individuais: local: 'camara' | 'eli' | 'baixada'
+        pecas: [],
+        // Ocorrências por data: tipo: 'Apara' | 'Perda' | 'Steak Perdido', qtdSteaks, gramaturaSteakG, pesoKg
+        perdas: [],
+        // Vendas por data e corte: { id, data, corte, pratosVendidos }
+        vendas: [],
+        // Histórico com justificativa editável: { id, dataHora, acao, detalhe, autor, justificativa }
+        historico: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getInitialState();
+        const parsed = JSON.parse(raw);
+        return { ...getInitialState(), ...parsed };
+      } catch (e) {
+        return getInitialState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function logHistorico(acao, detalhe, autor = 'Operação', justificativa = 'Registro operacional') {
+      state.historico.unshift({
+        id: 'H' + Date.now() + Math.random().toString(16).slice(2, 6),
+        dataHora: new Date().toLocaleString('pt-BR'),
+        acao,
+        detalhe,
+        autor,
+        justificativa
+      });
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function addThreeMonths(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1 + 3, d);
+      return dt.toISOString().split('T')[0];
+    }
+
+    function formatBR(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function daysBetween(dateStr) {
+      if (!dateStr) return 0;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const start = new Date(y, m - 1, d);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.max(0, Math.floor((now - start) / (1000 * 60 * 60 * 24)));
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return 999;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const end = new Date(y, m - 1, d);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.floor((end - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function fmtKg(val) {
+      return Number(val || 0).toFixed(3).replace('.', ',') + ' kg';
+    }
+
+    function fmtGramas(val) {
+      return Math.round(Number(val || 0)) + ' g';
+    }
+
+    function toggleMenuDots(e) {
+      e.stopPropagation();
+      document.getElementById('dropdownMenu').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', () => {
+      const menu = document.getElementById('dropdownMenu');
+      if (menu && !menu.classList.contains('hidden')) menu.classList.add('hidden');
+    });
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.getElementById('dropdownMenu').classList.add('hidden');
+      render();
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalBox').innerHTML = '';
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === currentTab) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-stone-900', 'text-stone-300', 'text-amber-400');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('bg-stone-900');
+          btn.classList.add(btn.dataset.tab === 'adm' ? 'text-amber-400' : 'text-stone-300');
+        }
+      });
+
+      const app = document.getElementById('app');
+      if (currentTab === 'dashboard') app.innerHTML = renderDashboard();
+      else if (currentTab === 'nf') app.innerHTML = renderNF();
+      else if (currentTab === 'abertura') app.innerHTML = renderAbertura();
+      else if (currentTab === 'camara') app.innerHTML = renderCamara();
+      else if (currentTab === 'eli') app.innerHTML = renderEli();
+      else if (currentTab === 'fechamento') app.innerHTML = renderFechamento();
+      else if (currentTab === 'adm') app.innerHTML = renderADM();
+    }
+
+    /* ==================== DASHBOARD ==================== */
+    function renderDashboard() {
+      const camaraPecas = state.pecas.filter(p => p.local === 'camara');
+      const eliPecas = state.pecas.filter(p => p.local === 'eli');
+      const baixadas = state.pecas.filter(p => p.local === 'baixada');
+
+      const caixasFechadas = state.nfs.reduce((acc, nf) => {
+        return acc + nf.itens.reduce((s, it) => s + Math.max(0, it.qtdCaixas - it.caixasAbertas), 0);
+      }, 0);
+
+      const pesoCamara = camaraPecas.reduce((s, p) => s + Number(p.pesoKg), 0);
+      const pesoEli = eliPecas.reduce((s, p) => s + Number(p.pesoKg), 0);
+      const totalPerdasKg = state.perdas.reduce((s, x) => s + Number(x.pesoKg), 0);
+
+      // Alerta de Recompra (<= 5 peças na Câmara Fria por corte)
+      const alertasRecompra = state.cortes.map(corte => {
+        const qtd = camaraPecas.filter(p => p.corte === corte).length;
+        return { corte, qtd };
+      }).filter(item => item.qtd <= 5);
+
+      // Peças antigas paradas / validade 3 meses
+      const ativas = [...camaraPecas, ...eliPecas];
+      const pecasAntigas = ativas
+        .map(p => ({ ...p, diasParada: daysBetween(p.dataNF), diasVencer: daysUntil(p.validadeData) }))
+        .filter(p => p.diasParada >= 5 || p.diasVencer <= 20)
+        .sort((a, b) => b.diasParada - a.diasParada);
+
+      // Aviso de sequência alta vs peça antiga parada do mesmo corte
+      const avisosSequencia = [];
+      state.cortes.forEach(corte => {
+        const doCorte = ativas.filter(p => p.corte === corte && typeof p.numSeq === 'number');
+        if (doCorte.length >= 2) {
+          const ordenadas = [...doCorte].sort((a, b) => a.numSeq - b.numSeq);
+          const menor = ordenadas[0];
+          const maior = ordenadas[ordenadas.length - 1];
+          if (maior.numSeq - menor.numSeq >= 4 || daysBetween(menor.dataNF) >= 7) {
+            avisosSequencia.push({ corte, menor, maior, dias: daysBetween(menor.dataNF) });
+          }
+        }
+      });
+
+      // Resumo do batimento de hoje
+      const hoje = todayISO();
+      const vendasHoje = state.vendas.filter(v => v.data === hoje).reduce((s, v) => s + Number(v.pratosVendidos), 0);
+      const baixasHojeKg = state.pecas.filter(p => p.local === 'baixada' && p.dataBaixa === hoje).reduce((s, p) => s + Number(p.pesoKg), 0);
+      const perdasHojeKg = state.perdas.filter(x => x.data === hoje).reduce((s, x) => s + Number(x.pesoKg), 0);
+      const utilLiquidoHojeKg = Math.max(0, baixasHojeKg - perdasHojeKg);
+      const pesoMedioSteakHoje = vendasHoje > 0 ? (utilLiquidoHojeKg * 1000) / vendasHoje : 0;
+
+      return `
+        <section class="space-y-4">
+          <div class="flex flex
