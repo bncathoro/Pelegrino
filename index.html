@@ -1,1 +1,1687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Peregrino • Controle Operacional de Carnes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0c0a09; color: #f5f5f4; font-family: system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1c1917; }
+    ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 3px; }
+    .tab-active { background-color: #f59e0b; color: #0c0a09; font-weight: 800; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-16">
+
+  <!-- Cabeçalho + Menu de Três Pontinhos + Abas -->
+  <header class="sticky top-0 z-30 bg-stone-950/95 backdrop-blur border-b border-stone-800 px-3 sm:px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-stone-950 font-black flex items-center justify-center text-sm shadow">EP</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-stone-100 leading-tight">EL PEREGRINO</h1>
+          <p class="text-[11px] text-stone-400">Operação de Carnes, Giro, Batimento & Auditoria</p>
+        </div>
+      </div>
+
+      <!-- Menu de Três Pontinhos -->
+      <div class="relative">
+        <button id="btnDots" type="button" onclick="toggleDots(event)" aria-label="Menu de três pontinhos"
+          class="px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-100 flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+          </svg>
+          <span class="text-xs font-semibold hidden sm:inline">Menu</span>
+        </button>
+
+        <div id="dotsMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-stone-900 border border-stone-700 shadow-2xl py-2 z-50">
+          <button type="button" onclick="goTab('dashboard')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-stone-100 cursor-pointer">Dashboard & Alertas</button>
+          <button type="button" onclick="goTab('nf')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-stone-100 cursor-pointer">1. Entrada de NF</button>
+          <button type="button" onclick="goTab('abertura')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-stone-100 cursor-pointer">2. Abertura de Caixa</button>
+          <button type="button" onclick="goTab('camara')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-stone-100 cursor-pointer">3. Câmara Fria</button>
+          <button type="button" onclick="goTab('eli')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-stone-100 cursor-pointer">4. Geladeira do Eli</button>
+          <button type="button" onclick="goTab('perdas')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-stone-100 cursor-pointer">6. Perdas, Aparas & Steaks</button>
+          <button type="button" onclick="goTab('batimento')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-stone-100 cursor-pointer">7. Batimento Diário / Período</button>
+          <button type="button" onclick="goTab('historico')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-stone-800 text-amber-300 font-semibold cursor-pointer">8. Histórico Detalhado</button>
+          <div class="my-1 border-t border-stone-800"></div>
+          <button type="button" onclick="goTab('adm')" class="w-full text-left px-4 py-2.5 text-xs text-amber-400 font-bold hover:bg-stone-800 cursor-pointer">Área ADM (990992)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Abas -->
+    <nav id="tabsNav" class="max-w-6xl mx-auto mt-3 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      <button type="button" data-tab="dashboard" onclick="goTab('dashboard')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">Dashboard</button>
+      <button type="button" data-tab="nf" onclick="goTab('nf')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">1. NF</button>
+      <button type="button" data-tab="abertura" onclick="goTab('abertura')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">2. Abertura Caixa</button>
+      <button type="button" data-tab="camara" onclick="goTab('camara')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">3. Câmara Fria</button>
+      <button type="button" data-tab="eli" onclick="goTab('eli')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">4. Geladeira Eli</button>
+      <button type="button" data-tab="perdas" onclick="goTab('perdas')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">6. Perdas/Aparas/Steaks</button>
+      <button type="button" data-tab="batimento" onclick="goTab('batimento')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">7. Batimento</button>
+      <button type="button" data-tab="historico" onclick="goTab('historico')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-stone-300 border border-stone-800 cursor-pointer">8. Histórico</button>
+      <button type="button" data-tab="adm" onclick="goTab('adm')" class="tab-btn px-3 py-1.5 rounded-xl text-xs whitespace-nowrap bg-stone-900 text-amber-400 border border-stone-800 cursor-pointer">ADM</button>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main id="appContainer" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-5 space-y-6"></main>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div id="modalPanel" class="bg-stone-900 border border-stone-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'el_peregrino_v6_stable';
+    const ADM_PASS = '990992';
+    const DEFAULT_CORTES = ['Ancho', 'Chorizo', 'Picanha', 'Fraldinha'];
+    const DEFAULT_FORNECEDORES = ['Frigorífico Boi Nobre', 'Estância Sul', 'Paraná Carnes'];
+
+    let state = loadState();
+    let currentTab = 'dashboard';
+    let admUnlocked = false;
+    let admFocusPecaId = '';
+
+    // Rascunho de NF com múltiplos cortes
+    let nfDraft = [{ corte: 'Ancho', qtdCaixas: 1, pesoTotalKg: '' }];
+
+    // Estado da Abertura de Caixa
+    let abKey = '';
+    let abQtdPecas = 5;
+    let abNumInicial = 1;
+    let abPesos = {};
+
+    // Estado da Aba 6 (Perdas, Aparas e Steaks Perdidos)
+    let aba6Data = todayISO();
+    let aba6Steaks = [{ corte: 'Ancho', qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' }];
+
+    // Estado da Aba 7 (Batimento)
+    let batTipoFiltro = 'dia'; // 'dia' | 'periodo'
+    let batDia = todayISO();
+    let batIni = todayISO();
+    let batFim = todayISO();
+
+    // Estado da Aba 8 (Histórico Detalhado)
+    let histMesRef = todayISO().slice(0, 7); // YYYY-MM
+
+    function initialState() {
+      return {
+        cortes: [...DEFAULT_CORTES],
+        fornecedores: [...DEFAULT_FORNECEDORES],
+        nfs: [],          // { id, numero, fornecedor, dataNF, itens: [ { uid, corte, qtdCaixas, pesoTotalKg, caixasAbertas } ] }
+        pecas: [],        // { id, etiqueta, numSeq, corte, pesoKg, nfId, nfNumero, itemUid, dataNF, validadeData, local: 'camara'|'eli'|'baixada', emUso: false, dataBaixa: null }
+        perdas: [],       // { id, data, tipo: 'Perda'|'Apara', corte, pesoKg, destinoObs }
+        steaksPerdidos: [],// { id, data, corte, qtd, gramaturaG, pesoKg, justificativa }
+        vendas: [],       // { id, data, corte, pratos }
+        historico: []     // { id, dataHora, acao, detalhe, autor, justificativa, isModificacao: bool, okConferido: bool, pecaId: string }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return initialState();
+        const parsed = JSON.parse(raw);
+        return { ...initialState(), ...parsed };
+      } catch (e) {
+        return initialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function logEvent(acao, detalhe, autor = 'Operação', justificativa = '', isModificacao = false, pecaId = '') {
+      state.historico.unshift({
+        id: 'EV_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        dataHora: new Date().toLocaleString('pt-BR'),
+        acao,
+        detalhe,
+        autor,
+        justificativa,
+        isModificacao: Boolean(isModificacao),
+        okConferido: !Boolean(isModificacao),
+        pecaId: pecaId || ''
+      });
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      const loc = new Date(d.getTime() - off * 60000);
+      return loc.toISOString().split('T')[0];
+    }
+
+    function addThreeMonths(iso) {
+      if (!iso) return '';
+      const p = iso.split('-').map(Number);
+      if (p.length !== 3) return iso;
+      const dt = new Date(p[0], p[1] - 1 + 3, p[2]);
+      const off = dt.getTimezoneOffset();
+      const loc = new Date(dt.getTime() - off * 60000);
+      return loc.toISOString().split('T')[0];
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '-';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function daysPassed(iso) {
+      if (!iso) return 0;
+      const p = iso.split('-').map(Number);
+      if (p.length !== 3) return 0;
+      const s = new Date(p[0], p[1] - 1, p[2]);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.max(0, Math.floor((now - s) / 86400000));
+    }
+
+    function daysLeft(iso) {
+      if (!iso) return 999;
+      const p = iso.split('-').map(Number);
+      if (p.length !== 3) return 999;
+      const e = new Date(p[0], p[1] - 1, p[2]);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.floor((e - now) / 86400000);
+    }
+
+    function fmtKg(val) {
+      return Number(val || 0).toFixed(3).replace('.', ',') + ' kg';
+    }
+
+    function matchBatDate(iso) {
+      if (!iso) return false;
+      if (batTipoFiltro === 'dia') return iso === batDia;
+      if (batIni && iso < batIni) return false;
+      if (batFim && iso > batFim) return false;
+      return true;
+    }
+
+    function toggleDots(e) {
+      if (e) e.stopPropagation();
+      const el = document.getElementById('dotsMenu');
+      if (el) el.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', function () {
+      const el = document.getElementById('dotsMenu');
+      if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+    });
+
+    function goTab(tab) {
+      currentTab = tab;
+      const el = document.getElementById('dotsMenu');
+      if (el) el.classList.add('hidden');
+      render();
+    }
+
+    function openModal(html) {
+      const panel = document.getElementById('modalPanel');
+      const bd = document.getElementById('modalBackdrop');
+      if (panel && bd) {
+        panel.innerHTML = html;
+        bd.classList.remove('hidden');
+      }
+    }
+
+    function closeModal() {
+      const panel = document.getElementById('modalPanel');
+      const bd = document.getElementById('modalBackdrop');
+      if (panel && bd) {
+        bd.classList.add('hidden');
+        panel.innerHTML = '';
+      }
+    }
+
+    function render() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isAct = btn.dataset.tab === activeTab;
+        btn.classList.toggle('tab-active', isAct);
+        if (!isAct) {
+          btn.classList.add('bg-stone-900');
+          btn.classList.toggle('text-amber-400', btn.dataset.tab === 'adm');
+          btn.classList.toggle('text-stone-300', btn.dataset.tab !== 'adm');
+        } else {
+          btn.classList.remove('bg-stone-900', 'text-stone-300', 'text-amber-400');
+        }
+      });
+
+      const container = document.getElementById('appContainer');
+      if (!container) return;
+
+      if (currentTab === 'dashboard') container.innerHTML = renderDashboard();
+      else if (currentTab === 'nf') container.innerHTML = renderNF();
+      else if (currentTab === 'abertura') container.innerHTML = renderAbertura();
+      else if (currentTab === 'camara') container.innerHTML = renderCamara();
+      else if (currentTab === 'eli') container.innerHTML = renderEli();
+      else if (currentTab === 'perdas') container.innerHTML = renderPerdas();
+      else if (currentTab === 'batimento') container.innerHTML = renderBatimento();
+      else if (currentTab === 'historico') container.innerHTML = renderHistoricoDetalhado();
+      else if (currentTab === 'adm') container.innerHTML = renderADM();
+      else container.innerHTML = renderDashboard();
+    }
+
+    /* ==================== DASHBOARD ==================== */
+    function renderDashboard() {
+      const camara = state.pecas.filter(p => p.local === 'camara');
+      const eli = state.pecas.filter(p => p.local === 'eli');
+      const baixadas = state.pecas.filter(p => p.local === 'baixada');
+
+      let caixasFechadas = 0;
+      state.nfs.forEach(nf => {
+        (nf.itens || []).forEach(it => {
+          caixasFechadas += Math.max(0, (Number(it.qtdCaixas) || 0) - (Number(it.caixasAbertas) || 0));
+        });
+      });
+
+      const totalAparas = state.perdas.filter(x => x.tipo === 'Apara').reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+      const totalPerdas = state.perdas.filter(x => x.tipo === 'Perda').reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+      const totalSteaksPerd = state.steaksPerdidos.reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+      const modsPendentes = state.historico.filter(h => h.isModificacao && !h.okConferido).length;
+
+      // Alerta de recompra <= 5 peças na Câmara Fria
+      const alertas5 = state.cortes.map(corte => ({
+        corte,
+        qtd: camara.filter(p => p.corte === corte).length
+      })).filter(x => x.qtd <= 5);
+
+      // Alertas de peça antiga parada / validade de 3 meses
+      const ativas = [...camara, ...eli];
+      const alertasGiro = [];
+      state.cortes.forEach(corte => {
+        const list = ativas.filter(p => p.corte === corte);
+        const seqs = list.filter(p => typeof p.numSeq === 'number').sort((a, b) => a.numSeq - b.numSeq);
+        if (seqs.length >= 2) {
+          const menor = seqs[0];
+          const maior = seqs[seqs.length - 1];
+          if (maior.numSeq - menor.numSeq >= 4) {
+            alertasGiro.push({
+              titulo: `${corte} • Peça ${menor.etiqueta} parada enquanto já há ${maior.etiqueta}`,
+              detalhe: `NF ${fmtDate(menor.dataNF)} (${daysPassed(menor.dataNF)}d parada) • Validade 3m: ${fmtDate(menor.validadeData)} • ${menor.local === 'camara' ? 'Câmara Fria' : 'Geladeira Eli'}`
+            });
+          }
+        }
+        list.forEach(p => {
+          const dp = daysPassed(p.dataNF);
+          const dl = daysLeft(p.validadeData);
+          if (dp >= 10 || dl <= 15) {
+            alertasGiro.push({
+              titulo: `${corte} • Peça ${p.etiqueta} (${fmtKg(p.pesoKg)})`,
+              detalhe: `NF ${fmtDate(p.dataNF)} (${dp}d parada) • Validade 3m: ${fmtDate(p.validadeData)} (${dl}d restantes)`
+            });
+          }
+        });
+      });
+
+      return `
+        <section class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-stone-100">Dashboard Operacional</h2>
+              <p class="text-xs text-stone-400">Câmara Fria, Geladeira do Eli, alerta de recompra (≤ 5 peças), validade de 3 meses e peças paradas.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${modsPendentes > 0 ? `<button type="button" onclick="goTab('historico')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 font-bold text-xs cursor-pointer">${modsPendentes} alteração(ões) pendente(s) de OK</button>` : ''}
+              <button type="button" onclick="goTab('nf')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs cursor-pointer">+ Entrada NF</button>
+              <button type="button" onclick="goTab('abertura')" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-100 font-semibold text-xs cursor-pointer">Abrir Caixa (${caixasFechadas})</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+              <p class="text-[11px] text-stone-400 uppercase font-semibold">Câmara Fria</p>
+              <p class="text-xl font-black text-sky-400 mt-1">${camara.length} pçs</p>
+              <p class="text-xs text-stone-400 mt-0.5">${fmtKg(camara.reduce((s, p) => s + (Number(p.pesoKg) || 0), 0))}</p>
+            </div>
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+              <p class="text-[11px] text-stone-400 uppercase font-semibold">Geladeira do Eli</p>
+              <p class="text-xl font-black text-emerald-400 mt-1">${eli.length} pçs</p>
+              <p class="text-xs text-stone-400 mt-0.5">${fmtKg(eli.reduce((s, p) => s + (Number(p.pesoKg) || 0), 0))}</p>
+            </div>
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+              <p class="text-[11px] text-stone-400 uppercase font-semibold">Aparas (Funcionário)</p>
+              <p class="text-xl font-black text-amber-400 mt-1">${fmtKg(totalAparas)}</p>
+              <p class="text-xs text-stone-400 mt-0.5">${baixadas.length} peça(s) baixada(s)</p>
+            </div>
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+              <p class="text-[11px] text-stone-400 uppercase font-semibold">Perdas & Steaks Perd.</p>
+              <p class="text-xl font-black text-rose-400 mt-1">${fmtKg(totalPerdas + totalSteaksPerd)}</p>
+              <p class="text-xs text-stone-400 mt-0.5">Perdas: ${fmtKg(totalPerdas)} • Steaks: ${fmtKg(totalSteaksPerd)}</p>
+            </div>
+          </div>
+
+          <div class="bg-stone-900 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-amber-400">Alerta de Recompra — Câmara Fria (5 peças ou menos)</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">${alertas5.length} corte(s)</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${alertas5.map(a => `
+                <div class="bg-stone-950 border ${a.qtd === 0 ? 'border-rose-500/60' : 'border-amber-500/40'} rounded-xl p-3 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-bold text-stone-100">${a.corte}</p>
+                    <p class="text-[11px] ${a.qtd === 0 ? 'text-rose-400' : 'text-amber-300'}">${a.qtd === 0 ? 'Zerado na Câmara' : `Apenas ${a.qtd} peça(s)`}</p>
+                  </div>
+                  <span class="text-base font-black ${a.qtd === 0 ? 'text-rose-400' : 'text-amber-400'}">${a.qtd}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-stone-100">Giro de Estoque, Peças Paradas & Validade (3 Meses da NF)</h3>
+            ${alertasGiro.length === 0 ? `
+              <p class="text-xs text-stone-400">Nenhuma peça antiga parada ou próxima do vencimento de 3 meses no momento.</p>
+            ` : alertasGiro.map(it => `
+              <div class="p-3 rounded-xl bg-stone-950 border border-amber-500/40 text-xs">
+                <p class="font-bold text-amber-300">${it.titulo}</p>
+                <p class="text-[11px] text-stone-300 mt-0.5">${it.detalhe}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    /* ==================== ABA 1: ENTRADA DE NF ==================== */
+    function renderNF() {
+      return `
+        <section class="space-y-5">
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-100">1. Entrada de Nota Fiscal (Múltiplos Cortes & Cadastro Rápido)</h2>
+              <p class="text-xs text-stone-400">Adicione vários cortes na mesma NF e cadastre carnes ou fornecedores na hora.</p>
+            </div>
+
+            <form onsubmit="handleNFSubmit(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs text-stone-400 mb-1">Número da NF</label>
+                  <input id="nfNum" required placeholder="Ex: 88210" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+                </div>
+                <div>
+                  <label class="block text-xs text-stone-400 mb-1">Data da NF (Validade +3 meses)</label>
+                  <input id="nfData" type="date" required value="${todayISO()}" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-xs text-stone-400">Fornecedor</label>
+                    <button type="button" onclick="modalAddForn()" class="text-[11px] text-amber-400 hover:underline font-semibold cursor-pointer">+ Cadastrar fornecedor</button>
+                  </div>
+                  <select id="nfForn" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100">
+                    ${state.fornecedores.map(f => `<option value="${f}">${f}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="bg-stone-950 border border-stone-800 rounded-2xl p-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-amber-400">Cortes / Proteínas da NF</span>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="modalAddCarne()" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 font-semibold text-[11px] cursor-pointer">+ Cadastrar carne</button>
+                    <button type="button" onclick="addNfRow()" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[11px] cursor-pointer">+ Adicionar corte na NF</button>
+                  </div>
+                </div>
+
+                <div class="space-y-2.5">
+                  ${nfDraft.map((row, idx) => `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-stone-900 border border-stone-800 rounded-xl p-2.5">
+                      <div class="sm:col-span-5">
+                        <label class="block text-[11px] text-stone-400 mb-1">Corte</label>
+                        <select onchange="updNfRow(${idx}, 'corte', this.value)" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-stone-100">
+                          ${state.cortes.map(c => `<option value="${c}" ${row.corte === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div class="sm:col-span-3">
+                        <label class="block text-[11px] text-stone-400 mb-1">Qtd. Caixas</label>
+                        <input type="number" min="1" required value="${row.qtdCaixas}" oninput="updNfRow(${idx}, 'qtdCaixas', this.value)"
+                          class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-stone-100 font-bold" />
+                      </div>
+                      <div class="sm:col-span-3">
+                        <label class="block text-[11px] text-stone-400 mb-1">Peso Total (kg)</label>
+                        <input type="number" step="0.001" min="0.001" required value="${row.pesoTotalKg}" placeholder="Ex: 16.000" oninput="updNfRow(${idx}, 'pesoTotalKg', this.value)"
+                          class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-stone-100 font-bold" />
+                      </div>
+                      <div class="sm:col-span-1 flex justify-end">
+                        ${nfDraft.length > 1 ? `<button type="button" onclick="delNfRow(${idx})" class="px-2.5 py-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold cursor-pointer">✕</button>` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs cursor-pointer">Salvar Nota Fiscal</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-stone-100">Notas Fiscais Lançadas (${state.nfs.length})</h3>
+            ${state.nfs.length === 0 ? '<p class="text-xs text-stone-400">Nenhuma NF lançada.</p>' : `
+              <div class="space-y-2.5">
+                ${state.nfs.map(nf => {
+                  const totCx = (nf.itens || []).reduce((s, x) => s + (Number(x.qtdCaixas) || 0), 0);
+                  const abCx = (nf.itens || []).reduce((s, x) => s + (Number(x.caixasAbertas) || 0), 0);
+                  const totKg = (nf.itens || []).reduce((s, x) => s + (Number(x.pesoTotalKg) || 0), 0);
+                  return `
+                    <div class="bg-stone-950 border border-stone-800 rounded-xl p-3.5 space-y-2 text-xs">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span class="font-extrabold text-stone-100">NF #${nf.numero}</span>
+                          <span class="text-stone-400">• ${nf.fornecedor}</span>
+                          <span class="ml-2 text-[11px] text-amber-300">NF: ${fmtDate(nf.dataNF)} • Validade 3m: ${fmtDate(addThreeMonths(nf.dataNF))}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-stone-800 text-stone-200 font-semibold">${abCx}/${totCx} cx abertas • ${fmtKg(totKg)}</span>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${(nf.itens || []).map(it => `
+                          <span class="px-2.5 py-1 rounded-lg bg-stone-900 border border-stone-800 text-[11px] text-stone-300">
+                            <strong>${it.corte}</strong>: ${it.caixasAbertas}/${it.qtdCaixas} cx (${fmtKg(it.pesoTotalKg)})
+                          </span>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function addNfRow() {
+      const next = state.cortes[nfDraft.length % state.cortes.length] || 'Chorizo';
+      nfDraft.push({ corte: next, qtdCaixas: 1, pesoTotalKg: '' });
+      render();
+    }
+
+    function delNfRow(i) {
+      if (nfDraft.length <= 1) return;
+      nfDraft.splice(i, 1);
+      render();
+    }
+
+    function updNfRow(i, field, val) {
+      if (!nfDraft[i]) return;
+      if (field === 'qtdCaixas') nfDraft[i].qtdCaixas = Math.max(1, parseInt(val, 10) || 1);
+      else nfDraft[i][field] = val;
+    }
+
+    function modalAddCarne() {
+      openModal(`
+        <h3 class="text-sm font-bold text-amber-400">Cadastrar Nova Carne</h3>
+        <form onsubmit="saveAddCarne(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-stone-400 mb-1">Nome do Corte</label>
+            <input id="newCarneNome" required placeholder="Ex: Assado de Tira" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold text-xs cursor-pointer">Salvar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveAddCarne(e) {
+      e.preventDefault();
+      const nome = (document.getElementById('newCarneNome').value || '').trim();
+      if (!nome) return;
+      if (!state.cortes.includes(nome)) {
+        state.cortes.push(nome);
+        logEvent('Cadastro de Carne', `Corte "${nome}" cadastrado`, 'Operação');
+        saveState();
+      }
+      if (nfDraft.length > 0) nfDraft[nfDraft.length - 1].corte = nome;
+      closeModal();
+      render();
+    }
+
+    function modalAddForn() {
+      openModal(`
+        <h3 class="text-sm font-bold text-amber-400">Cadastrar Novo Fornecedor</h3>
+        <form onsubmit="saveAddForn(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-stone-400 mb-1">Nome do Fornecedor</label>
+            <input id="newFornNome" required placeholder="Ex: Frigorífico Sul" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold text-xs cursor-pointer">Salvar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveAddForn(e) {
+      e.preventDefault();
+      const nome = (document.getElementById('newFornNome').value || '').trim();
+      if (!nome) return;
+      if (!state.fornecedores.includes(nome)) {
+        state.fornecedores.push(nome);
+        logEvent('Cadastro de Fornecedor', `Fornecedor "${nome}" cadastrado`, 'Operação');
+        saveState();
+      }
+      closeModal();
+      render();
+      const sel = document.getElementById('nfForn');
+      if (sel) sel.value = nome;
+    }
+
+    function handleNFSubmit(e) {
+      e.preventDefault();
+      const numero = (document.getElementById('nfNum').value || '').trim();
+      const dataNF = document.getElementById('nfData').value || todayISO();
+      const fornecedor = document.getElementById('nfForn').value || 'Fornecedor';
+
+      const itens = nfDraft
+        .map((r, idx) => ({
+          uid: 'IT_' + Date.now() + '_' + idx,
+          corte: r.corte,
+          qtdCaixas: Math.max(1, parseInt(r.qtdCaixas, 10) || 1),
+          pesoTotalKg: parseFloat(r.pesoTotalKg) || 0,
+          caixasAbertas: 0
+        }))
+        .filter(it => it.pesoTotalKg > 0);
+
+      if (!numero || itens.length === 0) return;
+
+      state.nfs.unshift({
+        id: 'NF_' + Date.now(),
+        numero,
+        fornecedor,
+        dataNF,
+        itens
+      });
+
+      logEvent('Entrada de NF', `NF #${numero} (${fornecedor}) • ${itens.map(i => `${i.corte} ${i.qtdCaixas}cx / ${fmtKg(i.pesoTotalKg)}`).join(' + ')}`, 'Operação');
+      nfDraft = [{ corte: state.cortes[0] || 'Ancho', qtdCaixas: 1, pesoTotalKg: '' }];
+      saveState();
+      render();
+    }
+
+    /* ==================== ABA 2: ABERTURA DE CAIXA ==================== */
+    function getOpenableBoxes() {
+      const list = [];
+      state.nfs.forEach(nf => {
+        (nf.itens || []).forEach(it => {
+          const rest = Math.max(0, (Number(it.qtdCaixas) || 0) - (Number(it.caixasAbertas) || 0));
+          if (rest > 0) {
+            list.push({
+              key: `${nf.id}::${it.uid}`,
+              nfId: nf.id,
+              itemUid: it.uid,
+              nfNumero: nf.numero,
+              dataNF: nf.dataNF,
+              corte: it.corte,
+              cxNum: (Number(it.caixasAbertas) || 0) + 1,
+              totalCx: Number(it.qtdCaixas) || 1,
+              pesoEst: (Number(it.pesoTotalKg) || 0) / (Number(it.qtdCaixas) || 1)
+            });
+          }
+        });
+      });
+      return list;
+    }
+
+    function renderAbertura() {
+      const boxes = getOpenableBoxes();
+      if (boxes.length > 0 && !boxes.some(b => b.key === abKey)) abKey = boxes[0].key;
+      const sel = boxes.find(b => b.key === abKey) || boxes[0];
+
+      let gridHtml = '';
+      let soma = 0;
+      for (let i = 0; i < abQtdPecas; i++) {
+        const seq = abNumInicial + i;
+        const val = abPesos[i] !== undefined ? abPesos[i] : '';
+        soma += parseFloat(val) || 0;
+        gridHtml += `
+          <div class="bg-stone-950 border border-stone-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-black text-xs">P${seq}</span>
+            <input type="number" step="0.001" min="0.001" placeholder="kg"
+              value="${val}"
+              oninput="updAbPeso(${i}, this.value)"
+              class="w-24 bg-stone-900 border border-stone-700 rounded-lg px-2 py-1.5 text-xs text-right text-stone-100 font-bold" />
+          </div>
+        `;
+      }
+
+      return `
+        <section class="space-y-5">
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-100">2. Abertura de Caixa & Caixinhas Individuais</h2>
+              <p class="text-xs text-stone-400">Gere as caixinhas individuais (ex.: P1 ou P5), confira o peso (tolerância de 200g) e envie para a Câmara Fria.</p>
+            </div>
+
+            ${boxes.length === 0 ? `
+              <div class="p-4 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-400 flex flex-wrap items-center justify-between gap-2">
+                <span>Nenhuma caixa pendente. Cadastre uma NF na aba 1.</span>
+                <button type="button" onclick="goTab('nf')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold cursor-pointer">Ir para 1. NF</button>
+              </div>
+            ` : `
+              <form onsubmit="submitAberturaCaixa(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs text-stone-400 mb-1">NF / Corte / Caixa</label>
+                    <select onchange="selectBoxAberta(this.value)" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100">
+                      ${boxes.map(b => `<option value="${b.key}" ${b.key === sel.key ? 'selected' : ''}>NF #${b.nfNumero} • ${b.corte} (Cx ${b.cxNum}/${b.totalCx} • ~${fmtKg(b.pesoEst)})</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-stone-400 mb-1">Peso da Caixa (kg)</label>
+                    <input id="abPesoCaixa" type="number" step="0.001" min="0.001" required
+                      value="${sel.pesoEst.toFixed(3)}"
+                      oninput="checkAbPeso()"
+                      class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-xs text-stone-400 mb-1">Qtd. Peças</label>
+                      <input type="number" min="1" max="50" value="${abQtdPecas}" oninput="setAbQtd(this.value)"
+                        class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+                    </div>
+                    <div>
+                      <label class="block text-xs text-stone-400 mb-1">Início (P...)</label>
+                      <input type="number" min="1" value="${abNumInicial}" oninput="setAbStart(this.value)"
+                        class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-stone-200">Peças: P${abNumInicial} até P${abNumInicial + abQtdPecas - 1}</span>
+                    <span id="abSomaLbl" class="text-xs font-bold text-amber-400">Soma das peças: ${fmtKg(soma)}</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${gridHtml}</div>
+                </div>
+
+                <div id="abStatusBar" class="p-3 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-300">
+                  Preencha o peso de cada peça para conferir com o peso da caixa (tolerância de 200g).
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-stone-950 font-extrabold text-xs cursor-pointer">
+                    Abrir Caixa & Enviar para Câmara Fria
+                  </button>
+                </div>
+              </form>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function selectBoxAberta(key) {
+      abKey = key;
+      const boxes = getOpenableBoxes();
+      const found = boxes.find(b => b.key === key);
+      render();
+      const inp = document.getElementById('abPesoCaixa');
+      if (found && inp) {
+        inp.value = found.pesoEst.toFixed(3);
+        checkAbPeso();
+      }
+    }
+
+    function setAbQtd(v) { abQtdPecas = Math.max(1, Math.min(50, parseInt(v, 10) || 1)); render(); }
+    function setAbStart(v) { abNumInicial = Math.max(1, parseInt(v, 10) || 1); render(); }
+    function updAbPeso(i, v) { abPesos[i] = v; checkAbPeso(); }
+
+    function checkAbPeso() {
+      let soma = 0;
+      for (let i = 0; i < abQtdPecas; i++) soma += parseFloat(abPesos[i]) || 0;
+      const cxInp = document.getElementById('abPesoCaixa');
+      const somaLbl = document.getElementById('abSomaLbl');
+      const bar = document.getElementById('abStatusBar');
+      if (!cxInp || !somaLbl || !bar) return;
+
+      const pesoCx = parseFloat(cxInp.value) || 0;
+      const diff = soma - pesoCx;
+      somaLbl.textContent = `Soma das peças: ${fmtKg(soma)}`;
+
+      if (soma <= 0) {
+        bar.className = 'p-3 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-300';
+        bar.textContent = 'Preencha o peso de cada peça para conferir com o peso da caixa (tolerância de 200g).';
+      } else if (Math.abs(diff) <= 0.2) {
+        bar.className = 'p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/50 text-xs text-emerald-300';
+        bar.innerHTML = `Dentro da tolerância de 200g: Caixa <strong>${fmtKg(pesoCx)}</strong> • Peças <strong>${fmtKg(soma)}</strong> (Diferença: ${diff >= 0 ? '+' : ''}${fmtKg(diff)})`;
+      } else {
+        bar.className = 'p-3 rounded-xl bg-amber-950/40 border border-amber-500/50 text-xs text-amber-200';
+        bar.innerHTML = `Diferença acima de 200g: Caixa <strong>${fmtKg(pesoCx)}</strong> • Peças <strong>${fmtKg(soma)}</strong> (Diferença: ${diff >= 0 ? '+' : ''}${fmtKg(diff)}) — sem bloqueio.`;
+      }
+    }
+
+    function submitAberturaCaixa(e) {
+      e.preventDefault();
+      const boxes = getOpenableBoxes();
+      const sel = boxes.find(b => b.key === abKey) || boxes[0];
+      if (!sel) return;
+      const nf = state.nfs.find(x => x.id === sel.nfId);
+      const item = nf && (nf.itens || []).find(x => x.uid === sel.itemUid);
+      if (!nf || !item) return;
+
+      const novas = [];
+      for (let i = 0; i < abQtdPecas; i++) {
+        const peso = parseFloat(abPesos[i]);
+        if (!peso || peso <= 0) {
+          openModal(`
+            <h3 class="text-sm font-bold text-amber-400">Peso Pendente</h3>
+            <p class="text-xs text-stone-300">Informe o peso da peça <strong>P${abNumInicial + i}</strong>.</p>
+            <div class="flex justify-end"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold text-xs cursor-pointer">OK</button></div>
+          `);
+          return;
+        }
+        const seq = abNumInicial + i;
+        novas.push({
+          id: 'PC_' + Date.now() + '_' + i,
+          etiqueta: 'P' + seq,
+          numSeq: seq,
+          corte: item.corte,
+          pesoKg: peso,
+          nfId: nf.id,
+          nfNumero: nf.numero,
+          itemUid: item.uid,
+          dataNF: nf.dataNF,
+          validadeData: addThreeMonths(nf.dataNF),
+          local: 'camara',
+          emUso: false,
+          dataBaixa: null
+        });
+      }
+
+      item.caixasAbertas = (Number(item.caixasAbertas) || 0) + 1;
+      state.pecas.push(...novas);
+      logEvent('Abertura de Caixa', `NF #${nf.numero} • ${item.corte} (Cx ${sel.cxNum}/${sel.totalCx}) -> ${novas.length} peças (P${abNumInicial}..P${abNumInicial + abQtdPecas - 1}) na Câmara Fria`, 'Operação');
+
+      abNumInicial = abNumInicial + abQtdPecas;
+      abPesos = {};
+      abKey = '';
+      saveState();
+      goTab('camara');
+    }
+
+    /* ==================== ABA 3: CÂMARA FRIA ==================== */
+    function renderCamara() {
+      const pecas = state.pecas.filter(p => p.local === 'camara');
+
+      return `
+        <section class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-100">3. Câmara Fria (${pecas.length} peças)</h2>
+              <p class="text-xs text-stone-400">Clique direto na peça para enviar para a <strong>Geladeira do Eli</strong>.</p>
+            </div>
+            <button type="button" onclick="goTab('eli')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs cursor-pointer">Geladeira do Eli →</button>
+          </div>
+
+          ${pecas.length === 0 ? `
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-6 text-center text-xs text-stone-400">Nenhuma peça na Câmara Fria.</div>
+          ` : `
+            <div class="space-y-4">
+              ${state.cortes.map(corte => {
+                const list = pecas.filter(p => p.corte === corte).sort((a, b) => a.numSeq - b.numSeq);
+                if (list.length === 0) return '';
+                const alerta5 = list.length <= 5;
+                return `
+                  <div class="bg-stone-900 border ${alerta5 ? 'border-amber-500/50' : 'border-stone-800'} rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-stone-100">${corte}</h3>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${alerta5 ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-500/20 text-sky-300'}">${list.length} peça(s)</span>
+                      </div>
+                      ${alerta5 ? '<span class="text-[11px] font-bold text-amber-400">Alerta Recompra (≤ 5)</span>' : ''}
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      ${list.map(p => {
+                        const dp = daysPassed(p.dataNF);
+                        return `
+                          <button type="button" onclick="modalEnviarEli('${p.id}')"
+                            class="text-left bg-stone-950 hover:bg-stone-800 border ${dp >= 10 ? 'border-amber-500/60' : 'border-stone-800'} rounded-xl p-3 transition cursor-pointer">
+                            <div class="flex items-center justify-between">
+                              <span class="text-xs font-black text-sky-400">${p.etiqueta}</span>
+                              <span class="text-xs font-bold text-stone-100">${fmtKg(p.pesoKg)}</span>
+                            </div>
+                            <p class="text-[10px] text-stone-400 mt-1">NF #${p.nfNumero} • ${dp}d parada</p>
+                            <p class="text-[10px] text-amber-300/90">Val: ${fmtDate(p.validadeData)}</p>
+                            <p class="text-[11px] text-emerald-400 font-bold mt-1.5">Enviar p/ Geladeira Eli →</p>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function modalEnviarEli(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      openModal(`
+        <h3 class="text-sm font-bold text-stone-100">Enviar para Geladeira do Eli</h3>
+        <p class="text-xs text-stone-300">Mover <strong>${p.corte} • ${p.etiqueta}</strong> (${fmtKg(p.pesoKg)}) para a <strong>Geladeira do Eli</strong>?</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Cancelar</button>
+          <button type="button" onclick="confirmEnviarEli('${p.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs cursor-pointer">Enviar para Eli</button>
+        </div>
+      `);
+    }
+
+    function confirmEnviarEli(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      p.local = 'eli';
+      p.emUso = false;
+      logEvent('Câmara → Eli', `${p.corte} ${p.etiqueta} (${fmtKg(p.pesoKg)}) enviada para Geladeira do Eli`, 'Operação');
+      saveState();
+      closeModal();
+      render();
+    }
+
+    /* ==================== ABA 4: GELADEIRA DO ELI ==================== */
+    function renderEli() {
+      const pecas = state.pecas.filter(p => p.local === 'eli');
+
+      return `
+        <section class="space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-stone-100">4. Geladeira do Eli (${pecas.length} peças)</h2>
+            <p class="text-xs text-stone-400">Clique direto na peça para marcar <strong>Em Uso</strong>, dar <strong>baixa produtiva por data e etiqueta</strong> ou devolver para a Câmara Fria.</p>
+          </div>
+
+          ${pecas.length === 0 ? `
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-6 text-center text-xs text-stone-400">Nenhuma peça na Geladeira do Eli.</div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${pecas.map(p => `
+                <button type="button" onclick="modalAcoesEli('${p.id}')"
+                  class="text-left bg-stone-900 hover:bg-stone-800/80 border ${p.emUso ? 'border-amber-500' : 'border-stone-800'} rounded-2xl p-4 cursor-pointer transition space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-black text-emerald-400">${p.corte} • ${p.etiqueta}</span>
+                    ${p.emUso
+                      ? '<span class="px-2 py-0.5 rounded-full bg-amber-500 text-stone-950 text-[10px] font-black uppercase">Em Uso</span>'
+                      : '<span class="px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 text-[10px]">Na Geladeira</span>'}
+                  </div>
+                  <p class="text-xs font-bold text-stone-100">Peso: ${fmtKg(p.pesoKg)}</p>
+                  <p class="text-[11px] text-stone-400">NF #${p.nfNumero} (${fmtDate(p.dataNF)}) • Val: ${fmtDate(p.validadeData)}</p>
+                  <p class="text-[11px] text-amber-300 font-semibold pt-1">Toque p/ Em Uso, Baixa ou Voltar →</p>
+                </button>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function modalAcoesEli(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      openModal(`
+        <h3 class="text-sm font-bold text-stone-100">${p.corte} • ${p.etiqueta} (${fmtKg(p.pesoKg)})</h3>
+        <div class="space-y-2.5 pt-1">
+          <button type="button" onclick="toggleUsoEli('${p.id}')" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs cursor-pointer">
+            ${p.emUso ? 'Desmarcar "Em Uso"' : 'Marcar como "Em Uso"'}
+          </button>
+
+          <div class="p-3 rounded-xl bg-stone-950 border border-stone-800 space-y-2">
+            <p class="text-xs font-bold text-emerald-400">Baixa Produtiva por Data & Etiqueta (${p.etiqueta})</p>
+            <input id="eliDtBaixa" type="date" value="${todayISO()}" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-stone-100" />
+            <button type="button" onclick="execBaixaEli('${p.id}')" class="w-full py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs cursor-pointer">
+              Confirmar Baixa (${p.etiqueta})
+            </button>
+          </div>
+
+          <button type="button" onclick="execVoltarCamara('${p.id}')" class="w-full py-2 px-4 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-semibold text-xs cursor-pointer">
+            Voltar para Câmara Fria
+          </button>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-stone-800 text-xs cursor-pointer">Fechar</button>
+        </div>
+      `);
+    }
+
+    function toggleUsoEli(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      p.emUso = !p.emUso;
+      logEvent('Geladeira Eli', `${p.corte} ${p.etiqueta} -> ${p.emUso ? 'Em Uso' : 'Disponível'}`, 'Operação');
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function execBaixaEli(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      const el = document.getElementById('eliDtBaixa');
+      const dt = (el && el.value) ? el.value : todayISO();
+      p.local = 'baixada';
+      p.emUso = false;
+      p.dataBaixa = dt;
+      logEvent('Baixa Produtiva', `${p.corte} ${p.etiqueta} (${fmtKg(p.pesoKg)}) baixada em ${fmtDate(dt)}`, 'Operação');
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function execVoltarCamara(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      p.local = 'camara';
+      p.emUso = false;
+      p.dataBaixa = null;
+      logEvent('Retorno Câmara Fria', `${p.corte} ${p.etiqueta} devolvida para Câmara Fria`, 'Operação');
+      saveState();
+      closeModal();
+      render();
+    }
+
+    /* ==================== ABA 6: PERDAS, APARAS & STEAKS PERDIDOS ==================== */
+    function renderPerdas() {
+      const perdasDia = state.perdas.filter(x => x.data === aba6Data);
+      const steaksDia = state.steaksPerdidos.filter(x => x.data === aba6Data);
+
+      const totAparas = perdasDia.filter(x => x.tipo === 'Apara').reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+      const totPerdas = perdasDia.filter(x => x.tipo === 'Perda').reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+      const totSteaks = steaksDia.reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+
+      return `
+        <section class="space-y-5">
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-100">6. Perdas, Aparas & Steaks Perdidos</h2>
+              <p class="text-xs text-stone-400">Perdas (lixo da limpeza), Aparas (aproveitamento / proteína de funcionário) e Steaks Perdidos (com gramatura variável e justificativa individual).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-stone-400">Data:</label>
+              <input type="date" value="${aba6Data}" onchange="setAba6Data(this.value)" class="bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+              <p class="text-[11px] text-rose-400 uppercase font-bold">Perdas (Lixo Limpeza)</p>
+              <p class="text-lg font-black text-rose-400 mt-1">${fmtKg(totPerdas)}</p>
+            </div>
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+              <p class="text-[11px] text-amber-400 uppercase font-bold">Aparas (Proteína Func.)</p>
+              <p class="text-lg font-black text-amber-400 mt-1">${fmtKg(totAparas)}</p>
+            </div>
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+              <p class="text-[11px] text-sky-400 uppercase font-bold">Steaks Perdidos</p>
+              <p class="text-lg font-black text-sky-400 mt-1">${fmtKg(totSteaks)}</p>
+            </div>
+          </div>
+
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="text-sm font-bold text-stone-100">Lançar Perda (Lixo) ou Apara (Aproveitamento) — ${fmtDate(aba6Data)}</h3>
+            <form onsubmit="submitPerdaApara(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Tipo</label>
+                <select id="paTipo" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100">
+                  <option value="Perda">Perda (Lixo limpeza)</option>
+                  <option value="Apara">Apara (Funcionário / Reaprov.)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Corte</label>
+                <select id="paCorte" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100">
+                  ${state.cortes.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Peso (kg)</label>
+                <input id="paPeso" type="number" step="0.001" min="0.001" required placeholder="Ex: 0.900" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Destino / Observação</label>
+                <input id="paObs" required placeholder="Ex: Proteína funcionário / Limpeza" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+              </div>
+              <div class="sm:col-span-4 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs cursor-pointer">Salvar Perda / Apara</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-stone-900 border border-rose-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-rose-400">Steaks Perdidos do Dia — ${fmtDate(aba6Data)}</h3>
+                <p class="text-xs text-stone-400">Ex.: 1 Ancho, 2 Chorizos, 3 Fraldinhas — com gramatura variável (~250g ± ou livre) e justificativa individual por item.</p>
+              </div>
+              <button type="button" onclick="addSteakRow()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-xs cursor-pointer">+ Adicionar Steak</button>
+            </div>
+
+            <form onsubmit="submitSteaks(event)" class="space-y-3">
+              ${aba6Steaks.map((st, idx) => `
+                <div class="bg-stone-950 border border-stone-800 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div class="sm:col-span-3">
+                    <label class="block text-[11px] text-stone-400 mb-1">Corte</label>
+                    <select onchange="updSteakRow(${idx}, 'corte', this.value)" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-stone-100">
+                      ${state.cortes.map(c => `<option value="${c}" ${st.corte === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] text-stone-400 mb-1">Qtd.</label>
+                    <input type="number" min="1" required value="${st.qtd}" oninput="updSteakRow(${idx}, 'qtd', this.value)" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-stone-100 font-bold" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] text-stone-400 mb-1">Gramatura (g)</label>
+                    <input type="number" min="20" step="5" required value="${st.gramaturaG}" oninput="updSteakRow(${idx}, 'gramaturaG', this.value)" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-stone-100 font-bold" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] text-stone-400 mb-1">Peso (kg)</label>
+                    <input type="number" step="0.001" min="0.001" required value="${st.pesoKg}" oninput="updSteakRow(${idx}, 'pesoKg', this.value)" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-amber-300 font-bold" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] text-stone-400 mb-1">Justificativa Individual</label>
+                    <input type="text" required value="${st.justificativa}" placeholder="Ex: Erro comanda / Tati / Eli / Garçom" oninput="updSteakRow(${idx}, 'justificativa', this.value)" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-2 text-xs text-stone-100" />
+                  </div>
+                  <div class="sm:col-span-1 flex justify-end">
+                    ${aba6Steaks.length > 1 ? `<button type="button" onclick="delSteakRow(${idx})" class="px-2.5 py-2 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold cursor-pointer">✕</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-stone-950 font-extrabold text-xs cursor-pointer">Salvar Steaks Perdidos</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function setAba6Data(v) { if (v) aba6Data = v; render(); }
+
+    function submitPerdaApara(e) {
+      e.preventDefault();
+      const tipo = document.getElementById('paTipo').value;
+      const corte = document.getElementById('paCorte').value;
+      const pesoKg = parseFloat(document.getElementById('paPeso').value) || 0;
+      const destinoObs = (document.getElementById('paObs').value || '').trim();
+      if (pesoKg <= 0) return;
+
+      state.perdas.unshift({ id: 'PA_' + Date.now(), data: aba6Data, tipo, corte, pesoKg, destinoObs });
+      logEvent(tipo, `${fmtDate(aba6Data)} • ${corte} • ${fmtKg(pesoKg)} (${destinoObs})`, 'Operação');
+      saveState();
+      render();
+    }
+
+    function addSteakRow() {
+      const next = state.cortes[aba6Steaks.length % state.cortes.length] || 'Chorizo';
+      aba6Steaks.push({ corte: next, qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' });
+      render();
+    }
+
+    function delSteakRow(i) {
+      if (aba6Steaks.length <= 1) return;
+      aba6Steaks.splice(i, 1);
+      render();
+    }
+
+    function updSteakRow(i, field, val) {
+      const r = aba6Steaks[i];
+      if (!r) return;
+      if (field === 'qtd') {
+        r.qtd = Math.max(1, parseInt(val, 10) || 1);
+        r.pesoKg = ((r.qtd * (parseFloat(r.gramaturaG) || 0)) / 1000).toFixed(3);
+        render();
+      } else if (field === 'gramaturaG') {
+        r.gramaturaG = Math.max(0, parseFloat(val) || 0);
+        r.pesoKg = ((r.qtd * r.gramaturaG) / 1000).toFixed(3);
+        render();
+      } else if (field === 'pesoKg') {
+        r.pesoKg = val;
+      } else {
+        r[field] = val;
+      }
+    }
+
+    function submitSteaks(e) {
+      e.preventDefault();
+      const validos = aba6Steaks.filter(r => (parseFloat(r.pesoKg) || 0) > 0 && (r.justificativa || '').trim().length > 0);
+      if (validos.length === 0) return;
+      validos.forEach((r, idx) => {
+        state.steaksPerdidos.unshift({
+          id: 'SP_' + Date.now() + '_' + idx,
+          data: aba6Data,
+          corte: r.corte,
+          qtd: Math.max(1, parseInt(r.qtd, 10) || 1),
+          gramaturaG: parseFloat(r.gramaturaG) || 0,
+          pesoKg: parseFloat(r.pesoKg) || 0,
+          justificativa: r.justificativa.trim()
+        });
+        logEvent('Steak Perdido', `${fmtDate(aba6Data)} • ${r.corte} ${r.qtd}x (${fmtKg(r.pesoKg)})`, 'Operação', r.justificativa.trim());
+      });
+      aba6Steaks = [{ corte: state.cortes[0] || 'Ancho', qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' }];
+      saveState();
+      render();
+    }
+
+    /* ==================== ABA 7: BATIMENTO DIÁRIO / PERÍODO ==================== */
+    function renderBatimento() {
+      const baixas = state.pecas.filter(p => p.local === 'baixada' && matchBatDate(p.dataBaixa));
+      const perdas = state.perdas.filter(p => matchBatDate(p.data));
+      const steaks = state.steaksPerdidos.filter(s => matchBatDate(s.data));
+      const vendas = state.vendas.filter(v => matchBatDate(v.data));
+
+      const labelRecorte = batTipoFiltro === 'dia'
+        ? `Dia ${fmtDate(batDia)}`
+        : `Período ${fmtDate(batIni)} até ${fmtDate(batFim)}`;
+
+      const linhas = state.cortes.map(corte => {
+        const bCort = baixas.filter(p => p.corte === corte);
+        const etqs = bCort.map(p => p.etiqueta).join(', ') || '—';
+        const kgBaix = bCort.reduce((s, p) => s + (Number(p.pesoKg) || 0), 0);
+        const kgPerd = perdas.filter(x => x.corte === corte && x.tipo === 'Perda').reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+        const kgApar = perdas.filter(x => x.corte === corte && x.tipo === 'Apara').reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+        const kgStk = steaks.filter(x => x.corte === corte).reduce((s, x) => s + (Number(x.pesoKg) || 0), 0);
+        const pratos = vendas.filter(v => v.corte === corte).reduce((s, v) => s + (Number(v.pratos) || 0), 0);
+        const kgMesa = Math.max(0, kgBaix - kgPerd - kgApar - kgStk);
+        const mediaG = pratos > 0 ? ((kgMesa / pratos) * 1000) : 0;
+
+        return { corte, etqs, kgBaix, kgPerd, kgApar, kgStk, pratos, kgMesa, mediaG };
+      });
+
+      return `
+        <section class="space-y-5">
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-stone-100">7. Batimento Diário / Período & Peso Médio por Corte</h2>
+                <p class="text-xs text-stone-400">Filtre por um dia específico (ex.: 05/10/2026) ou por um período (ex.: 01/10/2026 até 30/10/2026) e veja quanto deu cada bife por corte.</p>
+              </div>
+              <div class="flex gap-1.5 bg-stone-950 p-1 rounded-xl border border-stone-800">
+                <button type="button" onclick="batTipoFiltro='dia'; render()" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${batTipoFiltro === 'dia' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}">Dia</button>
+                <button type="button" onclick="batTipoFiltro='periodo'; render()" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${batTipoFiltro === 'periodo' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}">Período</button>
+              </div>
+            </div>
+
+            ${batTipoFiltro === 'dia' ? `
+              <div class="flex items-center gap-3">
+                <label class="text-xs text-stone-400">Data:</label>
+                <input type="date" value="${batDia}" onchange="batDia=this.value; render()" class="bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+              </div>
+            ` : `
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="text-xs text-stone-400">De:</label>
+                <input type="date" value="${batIni}" onchange="batIni=this.value; render()" class="bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+                <label class="text-xs text-stone-400">Até:</label>
+                <input type="date" value="${batFim}" onchange="batFim=this.value; render()" class="bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+              </div>
+            `}
+
+            <form onsubmit="submitVendaBatimento(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3 border-t border-stone-800">
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Data da Venda</label>
+                <input id="batVdData" type="date" required value="${batTipoFiltro === 'dia' ? batDia : batFim}" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Corte Vendido</label>
+                <select id="batVdCorte" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100">
+                  ${state.cortes.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-stone-400 mb-1">Pratos Vendidos</label>
+                <input id="batVdQtd" type="number" min="1" required placeholder="Ex: 30" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs cursor-pointer">+ Lançar Pratos</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-3 overflow-x-auto">
+            <h3 class="text-sm font-bold text-stone-100">Batimento por Corte — ${labelRecorte}</h3>
+            <table class="w-full text-left text-xs min-w-[780px]">
+              <thead>
+                <tr class="border-b border-stone-800 text-stone-400">
+                  <th class="py-2 pr-3">Corte</th>
+                  <th class="py-2 px-2">Etiquetas Baixadas</th>
+                  <th class="py-2 px-2">Baixa Eli</th>
+                  <th class="py-2 px-2">Perdas</th>
+                  <th class="py-2 px-2">Aparas</th>
+                  <th class="py-2 px-2">Steaks Perd.</th>
+                  <th class="py-2 px-2">Pratos Vend.</th>
+                  <th class="py-2 pl-2">Peso Médio / Bife</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-800/70">
+                ${linhas.map(l => `
+                  <tr>
+                    <td class="py-2.5 pr-3 font-extrabold text-stone-100">${l.corte}</td>
+                    <td class="py-2.5 px-2 text-sky-300 font-semibold">${l.etqs}</td>
+                    <td class="py-2.5 px-2 text-emerald-400 font-bold">${fmtKg(l.kgBaix)}</td>
+                    <td class="py-2.5 px-2 text-rose-400">${fmtKg(l.kgPerd)}</td>
+                    <td class="py-2.5 px-2 text-amber-300">${fmtKg(l.kgApar)}</td>
+                    <td class="py-2.5 px-2 text-rose-300">${fmtKg(l.kgStk)}</td>
+                    <td class="py-2.5 px-2 text-stone-100 font-bold">${l.pratos}</td>
+                    <td class="py-2.5 pl-2 font-black text-amber-400">${l.pratos > 0 ? l.mediaG.toFixed(0) + ' g' : '—'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function submitVendaBatimento(e) {
+      e.preventDefault();
+      const data = document.getElementById('batVdData').value || todayISO();
+      const corte = document.getElementById('batVdCorte').value;
+      const pratos = parseInt(document.getElementById('batVdQtd').value, 10) || 0;
+      if (pratos <= 0) return;
+
+      const found = state.vendas.find(v => v.data === data && v.corte === corte);
+      if (found) found.pratos = (Number(found.pratos) || 0) + pratos;
+      else state.vendas.push({ id: 'VD_' + Date.now(), data, corte, pratos });
+
+      logEvent('Venda de Pratos', `${fmtDate(data)} • +${pratos} pratos de ${corte}`, 'Operação');
+      saveState();
+      render();
+    }
+
+    /* ==================== ABA 8: HISTÓRICO DETALHADO & CONFERÊNCIA ==================== */
+    function renderHistoricoDetalhado() {
+      const nfsMes = state.nfs.filter(nf => (nf.dataNF || '').startsWith(histMesRef));
+      const kgMesChegado = nfsMes.reduce((s, nf) => s + (nf.itens || []).reduce((a, b) => a + (Number(b.pesoTotalKg) || 0), 0), 0);
+      const cxMesChegadas = nfsMes.reduce((s, nf) => s + (nf.itens || []).reduce((a, b) => a + (Number(b.qtdCaixas) || 0), 0), 0);
+
+      const camara = state.pecas.filter(p => p.local === 'camara');
+      const eli = state.pecas.filter(p => p.local === 'eli');
+      const modificacoes = state.historico.filter(h => h.isModificacao);
+
+      return `
+        <section class="space-y-5">
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-stone-100">8. Histórico Detalhado, Estoque Atual & Modificações</h2>
+              <p class="text-xs text-stone-400">Tudo o que chegou no mês, o que tem na Câmara Fria e na Geladeira do Eli, resumo geral e todas as modificações para você conferir e dar OK.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-stone-400">Mês:</label>
+              <input type="month" value="${histMesRef}" onchange="histMesRef=this.value; render()" class="bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+            </div>
+          </div>
+
+          <!-- Resumo Detalhado do Mês + Câmara Fria + Geladeira do Eli -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-2">
+              <h3 class="text-xs font-extrabold text-amber-400 uppercase">Chegou no Mês (${histMesRef})</h3>
+              <p class="text-base font-black text-stone-100">${fmtKg(kgMesChegado)} • ${cxMesChegadas} cx</p>
+              <div class="space-y-1 max-h-40 overflow-y-auto text-[11px] text-stone-300">
+                ${nfsMes.length === 0 ? '<p class="text-stone-500">Nenhuma NF neste mês.</p>' : nfsMes.map(nf => `
+                  <div class="p-2 rounded-lg bg-stone-950 border border-stone-800">
+                    <strong>NF #${nf.numero}</strong> (${fmtDate(nf.dataNF)}) • ${nf.fornecedor}<br/>
+                    <span class="text-stone-400">${(nf.itens || []).map(i => `${i.corte} ${i.qtdCaixas}cx (${fmtKg(i.pesoTotalKg)})`).join(' | ')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-2">
+              <h3 class="text-xs font-extrabold text-sky-400 uppercase">Na Câmara Fria Agora (${camara.length} pçs)</h3>
+              <p class="text-base font-black text-stone-100">${fmtKg(camara.reduce((s, p) => s + (Number(p.pesoKg) || 0), 0))}</p>
+              <div class="space-y-1 max-h-40 overflow-y-auto text-[11px] text-stone-300">
+                ${camara.length === 0 ? '<p class="text-stone-500">Câmara vazia.</p>' : camara.map(p => `
+                  <div class="p-2 rounded-lg bg-stone-950 border border-stone-800 flex justify-between">
+                    <span><strong>${p.corte} ${p.etiqueta}</strong> (NF #${p.nfNumero})</span>
+                    <span class="text-sky-300 font-bold">${fmtKg(p.pesoKg)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-2">
+              <h3 class="text-xs font-extrabold text-emerald-400 uppercase">Na Geladeira do Eli Agora (${eli.length} pçs)</h3>
+              <p class="text-base font-black text-stone-100">${fmtKg(eli.reduce((s, p) => s + (Number(p.pesoKg) || 0), 0))}</p>
+              <div class="space-y-1 max-h-40 overflow-y-auto text-[11px] text-stone-300">
+                ${eli.length === 0 ? '<p class="text-stone-500">Geladeira do Eli vazia.</p>' : eli.map(p => `
+                  <div class="p-2 rounded-lg bg-stone-950 border border-stone-800 flex justify-between">
+                    <span><strong>${p.corte} ${p.etiqueta}</strong> ${p.emUso ? '<span class="text-amber-400">[Em Uso]</span>' : ''}</span>
+                    <span class="text-emerald-300 font-bold">${fmtKg(p.pesoKg)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Todas as Modificações Feitas (Para Revisar, Perguntar e Dar OK ou Ajustar no ADM) -->
+          <div class="bg-stone-900 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-amber-400">Modificações Realizadas (${modificacoes.length})</h3>
+                <p class="text-xs text-stone-400">Confira o que foi alterado, dê <strong>OK</strong> quando estiver certo ou abra no <strong>ADM</strong> para ajustar.</p>
+              </div>
+            </div>
+
+            ${modificacoes.length === 0 ? `
+              <p class="text-xs text-stone-400">Nenhuma modificação registrada até o momento.</p>
+            ` : `
+              <div class="space-y-2.5">
+                ${modificacoes.map(m => `
+                  <div class="bg-stone-950 border ${m.okConferido ? 'border-emerald-500/30' : 'border-rose-500/50'} rounded-xl p-3.5 text-xs space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-amber-300">${m.acao}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.okConferido ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                          ${m.okConferido ? 'OK Conferido' : 'Pendente de OK'}
+                        </span>
+                      </div>
+                      <span class="text-[11px] text-stone-400">${m.dataHora} • ${m.autor}</span>
+                    </div>
+                    <p class="text-stone-100 font-semibold">${m.detalhe}</p>
+                    <p class="text-[11px] text-stone-300">Justificativa: <span class="text-amber-200">${m.justificativa || '(não informada)'}</span></p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                      <button type="button" onclick="darOkModificacao('${m.id}')" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-[11px] cursor-pointer">
+                        ${m.okConferido ? '✓ OK Dado' : 'Dar OK'}
+                      </button>
+                      <button type="button" onclick="irParaADMComPeca('${m.pecaId || ''}')" class="px-3 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 font-semibold text-[11px] cursor-pointer">
+                        Alterar no ADM →
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Log Geral Completo -->
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-2">
+            <h3 class="text-sm font-bold text-stone-100">Linha do Tempo Completa (${state.historico.length})</h3>
+            ${state.historico.length === 0 ? '<p class="text-xs text-stone-400">Sem registros ainda.</p>' : `
+              <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                ${state.historico.map(h => `
+                  <div class="bg-stone-950 border border-stone-800/80 rounded-xl p-2.5 text-[11px] flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <strong class="text-amber-300">${h.acao}:</strong>
+                      <span class="text-stone-200">${h.detalhe}</span>
+                      ${h.justificativa ? `<span class="text-rose-300"> • Justificativa: ${h.justificativa}</span>` : ''}
+                    </div>
+                    <span class="text-stone-400">${h.dataHora}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function darOkModificacao(logId) {
+      const h = state.historico.find(x => x.id === logId);
+      if (!h) return;
+      h.okConferido = true;
+      saveState();
+      render();
+    }
+
+    function irParaADMComPeca(pecaId) {
+      admFocusPecaId = pecaId || '';
+      goTab('adm');
+    }
+
+    /* ==================== ÁREA ADM (SENHA 990992) ==================== */
+    function renderADM() {
+      if (!admUnlocked) {
+        return `
+          <section class="max-w-md mx-auto bg-stone-900 border border-stone-800 rounded-2xl p-6 space-y-4">
+            <h2 class="text-base font-extrabold text-amber-400">Área Administrativa (ADM)</h2>
+            <p class="text-xs text-stone-400">Digite a senha para alterar pesos, voltar carnes, editar justificativas e reiniciar do zero.</p>
+            <form onsubmit="loginADM(event)" class="space-y-3">
+              <div class="relative">
+                <input id="admPassInput" type="password" required placeholder="Senha ADM"
+                  class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2.5 pr-12 text-xs text-stone-100" />
+                <button type="button" onclick="togglePassEye()" class="absolute right-2.5 top-2 text-xs text-stone-400 hover:text-stone-100 cursor-pointer">Ver</button>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs cursor-pointer">Entrar no ADM</button>
+            </form>
+          </section>
+        `;
+      }
+
+      const pecasOrdenadas = [...state.pecas].sort((a, b) => {
+        if (a.id === admFocusPecaId) return -1;
+        if (b.id === admFocusPecaId) return 1;
+        return 0;
+      });
+
+      return `
+        <section class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-900 border border-amber-500/40 rounded-2xl p-4">
+            <div>
+              <h2 class="text-base font-extrabold text-amber-400">Painel ADM Liberado</h2>
+              <p class="text-xs text-stone-400">Altere pesos, volte carnes entre etapas, veja/edite justificativas e reinicie o sistema do zero.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="modalResetZero()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs cursor-pointer">
+                Reiniciar Sistema do Zero
+              </button>
+              <button type="button" onclick="admUnlocked = false; admFocusPecaId = ''; render()" class="px-3 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Sair</button>
+            </div>
+          </div>
+
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-stone-100">Peças — Alterar Peso ou Voltar Carne (${pecasOrdenadas.length})</h3>
+            ${pecasOrdenadas.length === 0 ? '<p class="text-xs text-stone-400">Nenhuma peça cadastrada.</p>' : `
+              <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                ${pecasOrdenadas.map(p => `
+                  <div class="bg-stone-950 border ${p.id === admFocusPecaId ? 'border-amber-500' : 'border-stone-800'} rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <strong class="text-stone-100">${p.corte} • ${p.etiqueta}</strong>
+                      <span class="ml-2 text-amber-300 font-bold">${fmtKg(p.pesoKg)}</span>
+                      <span class="ml-2 px-2 py-0.5 rounded bg-stone-800 text-[10px] text-stone-300">${p.local}</span>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="modalEditPesoADM('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-semibold cursor-pointer">Mudar Peso</button>
+                      <button type="button" onclick="modalVoltarADM('${p.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-semibold cursor-pointer">Voltar / Mover</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-stone-100">Consultar & Editar Justificativas (${state.historico.length})</h3>
+            ${state.historico.length === 0 ? '<p class="text-xs text-stone-400">Sem registros.</p>' : `
+              <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+                ${state.historico.map(h => `
+                  <div class="bg-stone-950 border border-stone-800 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between text-[11px] text-stone-400">
+                      <span class="font-bold text-amber-300">${h.acao}</span>
+                      <span>${h.dataHora}</span>
+                    </div>
+                    <p class="text-stone-100">${h.detalhe}</p>
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                      <span class="text-[11px] text-rose-300">Justificativa: ${h.justificativa ? h.justificativa : '(sem justificativa)'}</span>
+                      <button type="button" onclick="modalEditJustADM('${h.id}')" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 text-[11px] text-amber-300 cursor-pointer">Editar Justificativa</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function togglePassEye() {
+      const inp = document.getElementById('admPassInput');
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function loginADM(e) {
+      e.preventDefault();
+      const val = (document.getElementById('admPassInput').value || '').trim();
+      if (val === ADM_PASS) {
+        admUnlocked = true;
+        render();
+      } else {
+        openModal(`
+          <h3 class="text-sm font-bold text-rose-400">Senha Incorreta</h3>
+          <p class="text-xs text-stone-300">Verifique a senha do ADM.</p>
+          <div class="flex justify-end"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Fechar</button></div>
+        `);
+      }
+    }
+
+    function modalEditPesoADM(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      openModal(`
+        <h3 class="text-sm font-bold text-stone-100">Mudar Peso • ${p.corte} (${p.etiqueta})</h3>
+        <form onsubmit="saveEditPesoADM(event, '${p.id}')" class="space-y-3">
+          <div>
+            <label class="block text-xs text-stone-400 mb-1">Novo Peso (kg)</label>
+            <input id="admNewWeight" type="number" step="0.001" min="0.001" required value="${p.pesoKg}" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100 font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs text-stone-400 mb-1">Justificativa</label>
+            <input id="admWeightJust" type="text" placeholder="Ex: Conferência de balança" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold text-xs cursor-pointer">Salvar Peso</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditPesoADM(e, pecaId) {
+      e.preventDefault();
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      const oldW = p.pesoKg;
+      const newW = parseFloat(document.getElementById('admNewWeight').value) || p.pesoKg;
+      const just = (document.getElementById('admWeightJust').value || '').trim();
+      p.pesoKg = newW;
+      logEvent('Alteração de Peso', `${p.corte} ${p.etiqueta}: ${fmtKg(oldW)} -> ${fmtKg(newW)}`, 'ADM', just, true, p.id);
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function modalVoltarADM(pecaId) {
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      openModal(`
+        <h3 class="text-sm font-bold text-sky-400">Voltar / Mover Carne • ${p.corte} (${p.etiqueta})</h3>
+        <form onsubmit="saveVoltarADM(event, '${p.id}')" class="space-y-3">
+          <div>
+            <label class="block text-xs text-stone-400 mb-1">Local de Destino</label>
+            <select id="admMoveDest" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100">
+              <option value="camara" ${p.local === 'camara' ? 'selected' : ''}>Câmara Fria</option>
+              <option value="eli" ${p.local === 'eli' ? 'selected' : ''}>Geladeira do Eli</option>
+              <option value="baixada" ${p.local === 'baixada' ? 'selected' : ''}>Baixada</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-stone-400 mb-1">Justificativa</label>
+            <input id="admMoveJust" type="text" placeholder="Ex: Retorno da carne" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-500 text-stone-950 font-bold text-xs cursor-pointer">Confirmar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveVoltarADM(e, pecaId) {
+      e.preventDefault();
+      const p = state.pecas.find(x => x.id === pecaId);
+      if (!p) return;
+      const orig = p.local;
+      const dest = document.getElementById('admMoveDest').value;
+      const just = (document.getElementById('admMoveJust').value || '').trim();
+      p.local = dest;
+      if (dest !== 'eli') p.emUso = false;
+      if (dest !== 'baixada') p.dataBaixa = null;
+      logEvent('Movimentação de Peça', `${p.corte} ${p.etiqueta}: ${orig} -> ${dest}`, 'ADM', just, true, p.id);
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function modalEditJustADM(logId) {
+      const h = state.historico.find(x => x.id === logId);
+      if (!h) return;
+      openModal(`
+        <h3 class="text-sm font-bold text-amber-400">Editar Justificativa</h3>
+        <p class="text-xs text-stone-300">${h.acao}: ${h.detalhe}</p>
+        <form onsubmit="saveEditJustADM(event, '${h.id}')" class="space-y-3">
+          <div>
+            <label class="block text-xs text-stone-400 mb-1">Justificativa</label>
+            <input id="admJustVal" type="text" value="${(h.justificativa || '').replace(/"/g, '&quot;')}" class="w-full bg-stone-950 border border-stone-700 rounded-xl px-3 py-2 text-xs text-stone-100" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold text-xs cursor-pointer">Salvar</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditJustADM(e, logId) {
+      e.preventDefault();
+      const h = state.historico.find(x => x.id === logId);
+      if (!h) return;
+      h.justificativa = (document.getElementById('admJustVal').value || '').trim();
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function modalResetZero() {
+      openModal(`
+        <h3 class="text-sm font-bold text-rose-400">Reiniciar Sistema do Zero</h3>
+        <p class="text-xs text-stone-300">Apaga todas as NFs, caixas, peças, perdas, aparas, steaks perdidos, vendas e histórico para você começar limpo nos testes.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-stone-800 text-xs cursor-pointer">Cancelar</button>
+          <button type="button" onclick="execResetZero()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs cursor-pointer">Sim, Reiniciar do Zero</button>
+        </div>
+      `);
+    }
+
+    function execResetZero() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = initialState();
+      nfDraft = [{ corte: state.cortes[0] || 'Ancho', qtdCaixas: 1, pesoTotalKg: '' }];
+      abKey = '';
+      abQtdPecas = 5;
+      abNumInicial = 1;
+      abPesos = {};
+      aba6Steaks = [{ corte: state.cortes[0] || 'Ancho', qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' }];
+      saveState();
+      closeModal();
+      goTab('dashboard');
+    }
+
+    render();
+  </script>
+</body>
+</html>
 
