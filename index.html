@@ -1,1 +1,1120 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Peregrino • Controle Operacional</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0c0a09;
+      color: #f5f5f4;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding-bottom: 64px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: #141210;
+      border-bottom: 1px solid #292524;
+      padding: 12px 14px;
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #f59e0b; color: #0c0a09; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    h1 { margin: 0; font-size: 15px; font-weight: 800; }
+    .sub { margin: 2px 0 0; font-size: 11px; color: #a8a29e; }
+
+    .menu-box { position: relative; }
+    .dots-btn {
+      background: #1c1917; color: #f5f5f4; border: 1px solid #44403c;
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .dots-xs {
+      background: #1c1917; color: #f5f5f4; border: 1px solid #44403c;
+      border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .menu-list {
+      display: none; position: absolute; right: 0; top: 42px; width: 240px;
+      background: #1c1917; border: 1px solid #44403c; border-radius: 12px;
+      padding: 6px; z-index: 50; box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+    }
+    .menu-list.open { display: block; }
+    .menu-list button {
+      width: 100%; text-align: left; background: transparent; color: #f5f5f4;
+      border: 0; padding: 9px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    }
+    .menu-list button:hover { background: #292524; }
+
+    .tabs {
+      display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      background: #1c1917; color: #d6d3d1; border: 1px solid #292524;
+      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab.on { background: #f59e0b; color: #0c0a09; border-color: #f59e0b; font-weight: 800; }
+    .tab.adm { color: #fbbf24; }
+    .tab.adm.on { color: #0c0a09; }
+
+    main { padding: 16px 14px 0; }
+    .panel {
+      background: #1c1917; border: 1px solid #292524; border-radius: 14px;
+      padding: 15px; margin-bottom: 14px;
+    }
+    .panel-amber { border-color: rgba(245, 158, 11, 0.5); }
+    .panel-rose { border-color: rgba(244, 63, 94, 0.5); }
+    h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+    h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+    .muted { margin: 0; font-size: 12px; color: #a8a29e; }
+
+    .g4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .g3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .g2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 700px) {
+      .g4 { grid-template-columns: repeat(4, 1fr); }
+      .g3 { grid-template-columns: repeat(3, 1fr); }
+      .g2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .stat-lbl { font-size: 11px; color: #a8a29e; text-transform: uppercase; font-weight: 700; }
+    .stat-num { font-size: 20px; font-weight: 900; margin: 4px 0 2px; }
+    .c-sky { color: #38bdf8; }
+    .c-em { color: #34d399; }
+    .c-amb { color: #fbbf24; }
+    .c-rose { color: #fb7185; }
+
+    label { display: block; font-size: 11px; color: #a8a29e; margin-bottom: 4px; }
+    input, select {
+      width: 100%; background: #0c0a09; color: #f5f5f4; border: 1px solid #44403c;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px;
+    }
+
+    .btn {
+      background: #292524; color: #f5f5f4; border: 1px solid #44403c;
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-amb { background: #f59e0b; color: #0c0a09; border-color: #f59e0b; font-weight: 800; }
+    .btn-sky { background: #0ea5e9; color: #0c0a09; border-color: #0ea5e9; font-weight: 800; }
+    .btn-em { background: #10b981; color: #0c0a09; border-color: #10b981; font-weight: 800; }
+    .btn-rose { background: #e11d48; color: #fff; border-color: #e11d48; font-weight: 800; }
+    .btn-xs { padding: 5px 9px; font-size: 11px; }
+
+    .box {
+      background: #0c0a09; border: 1px solid #292524; border-radius: 11px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .box-sel { border-color: #f59e0b; background: #171411; }
+    .card-peca {
+      background: #0c0a09; border: 1px solid #292524;
+      border-radius: 11px; padding: 10px; color: #f5f5f4;
+    }
+    .peca-click {
+      width: 100%; text-align: left; background: transparent; border: 0;
+      padding: 0; color: #f5f5f4; cursor: pointer;
+    }
+
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 720px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #292524; }
+    th { color: #a8a29e; font-size: 11px; }
+
+    .pop-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      z-index: 60; align-items: center; justify-content: center; padding: 14px;
+    }
+    .pop-bg.open { display: flex; }
+    .pop-box {
+      background: #1c1917; border: 1px solid #44403c; border-radius: 14px;
+      max-width: 440px; width: 100%; padding: 16px; max-height: 88vh; overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <div class="badge">EP</div>
+          <div>
+            <h1>EL PEREGRINO</h1>
+            <p class="sub">Controle Operacional de Carnes</p>
+          </div>
+        </div>
+
+        <div class="menu-box">
+          <button type="button" class="dots-btn" id="dotsBtn">⋮ Menu</button>
+          <div class="menu-list" id="dotsList">
+            <button type="button" data-go="dashboard">Dashboard</button>
+            <button type="button" data-go="nf">1. Entrada de NF</button>
+            <button type="button" data-go="abertura">2. Abertura de Caixa</button>
+            <button type="button" data-go="camara">3. Câmara Fria</button>
+            <button type="button" data-go="eli">4. Geladeira do Eli</button>
+            <button type="button" data-go="perdas">6. Perdas, Aparas & Steaks</button>
+            <button type="button" data-go="batimento">7. Batimento Diário / Período</button>
+            <button type="button" data-go="historico">8. Histórico Detalhado</button>
+            <button type="button" data-go="adm" style="color:#fbbf24;font-weight:800;">Área ADM (990992)</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" id="tabBar">
+        <button type="button" class="tab on" data-go="dashboard">Dashboard</button>
+        <button type="button" class="tab" data-go="nf">1. NF</button>
+        <button type="button" class="tab" data-go="abertura">2. Abertura Caixa</button>
+        <button type="button" class="tab" data-go="camara">3. Câmara Fria</button>
+        <button type="button" class="tab" data-go="eli">4. Geladeira Eli</button>
+        <button type="button" class="tab" data-go="perdas">6. Perdas/Aparas/Steaks</button>
+        <button type="button" class="tab" data-go="batimento">7. Batimento</button>
+        <button type="button" class="tab" data-go="historico">8. Histórico</button>
+        <button type="button" class="tab adm" data-go="adm">ADM</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="appRoot"></div>
+  </main>
+
+  <div class="pop-bg" id="popBg">
+    <div class="pop-box" id="popBox"></div>
+  </div>
+
+  <script>
+    (function () {
+      var KEY = 'ep_peregrino_v11';
+      var SENHA_ADM = '990992';
+      var CORTES_PADRAO = ['Ancho', 'Chorizo', 'Picanha', 'Fraldinha'];
+      var FORN_PADRAO = ['Frigorífico Boi Nobre', 'Estância Sul', 'Paraná Carnes'];
+
+      var db = lerDB();
+      var aba = 'dashboard';
+      var admLiberado = false;
+      var pecaDestaque = '';
+
+      var draftPesoLiquidoNF = '';
+      var draftNF = [{ corte: 'Ancho', qtdCaixas: 1, pesoTotalKg: '' }];
+
+      var caixaAbertaKey = '';
+      var qtdPecasAb = 5;
+      var inicioEtqAb = 1;
+      var inicioManualAtivo = false;
+      var pesosAb = {};
+
+      var filtroCam = 'Todos';
+      var filtroEli = 'Todos';
+      var filtroHistCorte = 'Todos';
+
+      var dataPerdas = hojeISO();
+      var steaksDraft = [{ corte: 'Ancho', qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' }];
+
+      var modoBat = 'dia';
+      var diaBat = hojeISO();
+      var iniBat = hojeISO();
+      var fimBat = hojeISO();
+      var mesHist = hojeISO().slice(0, 7);
+
+      function dbVazio() {
+        return {
+          cortes: CORTES_PADRAO.slice(),
+          fornecedores: FORN_PADRAO.slice(),
+          nfs: [],
+          pecas: [],
+          perdas: [],
+          steaksPerdidos: [],
+          vendas: [],
+          historico: []
+        };
+      }
+
+      function lerDB() {
+        try {
+          var s = localStorage.getItem(KEY);
+          if (!s) return dbVazio();
+          var obj = JSON.parse(s);
+          return Object.assign(dbVazio(), obj || {});
+        } catch (e) {
+          return dbVazio();
+        }
+      }
+
+      function salvarDB() {
+        try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+      }
+
+      function registrarLog(acao, detalhe, autor, just, isMod, pecaId) {
+        db.historico.unshift({
+          id: 'LG_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+          dataHora: new Date().toLocaleString('pt-BR'),
+          acao: acao,
+          detalhe: detalhe,
+          autor: autor || 'Operação',
+          justificativa: just || '',
+          isModificacao: Boolean(isMod),
+          okConferido: !Boolean(isMod),
+          pecaId: pecaId || ''
+        });
+      }
+
+      function hojeISO() {
+        var d = new Date();
+        var loc = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+        return loc.toISOString().split('T')[0];
+      }
+
+      function mais3Meses(iso) {
+        if (!iso) return '';
+        var p = iso.split('-');
+        if (p.length !== 3) return iso;
+        var dt = new Date(Number(p[0]), Number(p[1]) - 1 + 3, Number(p[2]));
+        var loc = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000);
+        return loc.toISOString().split('T')[0];
+      }
+
+      function dataBR(iso) {
+        if (!iso) return '-';
+        var p = iso.split('-');
+        return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+      }
+
+      function diasParada(iso) {
+        if (!iso) return 0;
+        var p = iso.split('-');
+        if (p.length !== 3) return 0;
+        var s = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var n = new Date(); n.setHours(0, 0, 0, 0);
+        return Math.max(0, Math.floor((n - s) / 86400000));
+      }
+
+      function diasValidade(iso) {
+        if (!iso) return 999;
+        var p = iso.split('-');
+        if (p.length !== 3) return 999;
+        var e = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var n = new Date(); n.setHours(0, 0, 0, 0);
+        return Math.floor((e - n) / 86400000);
+      }
+
+      function fmtPeso(v) {
+        return Number(v || 0).toFixed(3).replace('.', ',') + ' kg';
+      }
+
+      function proximoSeqCorte(nomeCorte) {
+        var maior = 0;
+        db.pecas.forEach(function (p) {
+          if (p.corte === nomeCorte && typeof p.numSeq === 'number' && p.numSeq > maior) {
+            maior = p.numSeq;
+          }
+        });
+        return maior + 1;
+      }
+
+      function resumoGrupoCorte(lista) {
+        var qtd = lista.length;
+        var somaKg = lista.reduce(function (s, p) { return s + (Number(p.pesoKg) || 0); }, 0);
+        var mediaKg = qtd > 0 ? somaKg / qtd : 0;
+        return { qtd: qtd, somaKg: somaKg, mediaKg: mediaKg };
+      }
+
+      function bateDataBat(iso) {
+        if (!iso) return false;
+        if (modoBat === 'dia') return iso === diaBat;
+        if (iniBat && iso < iniBat) return false;
+        if (fimBat && iso > fimBat) return false;
+        return true;
+      }
+
+      function abrirPop(html) {
+        var box = document.getElementById('popBox');
+        var bg = document.getElementById('popBg');
+        if (box && bg) { box.innerHTML = html; bg.classList.add('open'); }
+      }
+
+      function fecharPop() {
+        var box = document.getElementById('popBox');
+        var bg = document.getElementById('popBg');
+        if (box && bg) { bg.classList.remove('open'); box.innerHTML = ''; }
+      }
+
+      document.getElementById('dotsBtn').addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var l = document.getElementById('dotsList');
+        if (l) l.classList.toggle('open');
+      });
+
+      document.addEventListener('click', function () {
+        var l = document.getElementById('dotsList');
+        if (l) l.classList.remove('open');
+      });
+
+      document.addEventListener('click', function (ev) {
+        var target = ev.target;
+        while (target && target !== document) {
+          if (target.dataset && target.dataset.go) {
+            aba = target.dataset.go;
+            var l = document.getElementById('dotsList');
+            if (l) l.classList.remove('open');
+            renderTela();
+            return;
+          }
+          target = target.parentNode;
+        }
+      });
+
+      function renderTela() {
+        var tabs = document.querySelectorAll('#tabBar .tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('on', tabs[i].dataset.go === aba);
+        }
+        var root = document.getElementById('appRoot');
+        if (!root) return;
+
+        if (aba === 'dashboard') root.innerHTML = telaDashboard();
+        else if (aba === 'nf') root.innerHTML = telaNF();
+        else if (aba === 'abertura') root.innerHTML = telaAbertura();
+        else if (aba === 'camara') root.innerHTML = telaCamara();
+        else if (aba === 'eli') root.innerHTML = telaEli();
+        else if (aba === 'perdas') root.innerHTML = telaPerdas();
+        else if (aba === 'batimento') root.innerHTML = telaBatimento();
+        else if (aba === 'historico') root.innerHTML = telaHistorico();
+        else if (aba === 'adm') root.innerHTML = telaADM();
+        else root.innerHTML = telaDashboard();
+      }
+
+      /* DASHBOARD */
+      function telaDashboard() {
+        var cam = db.pecas.filter(function (p) { return p.local === 'camara'; });
+        var eli = db.pecas.filter(function (p) { return p.local === 'eli'; });
+        var bai = db.pecas.filter(function (p) { return p.local === 'baixada'; });
+
+        var cxFechadas = 0;
+        db.nfs.forEach(function (nf) {
+          (nf.itens || []).forEach(function (it) {
+            cxFechadas += Math.max(0, (Number(it.qtdCaixas) || 0) - (Number(it.caixasAbertas) || 0));
+          });
+        });
+
+        var totApara = db.perdas.filter(function (x) { return x.tipo === 'Apara'; }).reduce(function (s, x) { return s + (Number(x.pesoKg) || 0); }, 0);
+        var totPerda = db.perdas.filter(function (x) { return x.tipo === 'Perda'; }).reduce(function (s, x) { return s + (Number(x.pesoKg) || 0); }, 0);
+        var totSteak = db.steaksPerdidos.reduce(function (s, x) { return s + (Number(x.pesoKg) || 0); }, 0);
+        var pend = db.historico.filter(function (h) { return h.isModificacao && !h.okConferido; }).length;
+
+        var alerta5 = db.cortes.map(function (c) {
+          return { corte: c, qtd: cam.filter(function (p) { return p.corte === c; }).length };
+        }).filter(function (x) { return x.qtd <= 5; });
+
+        var ativas = cam.concat(eli);
+        var avisos = [];
+        db.cortes.forEach(function (c) {
+          var list = ativas.filter(function (p) { return p.corte === c; });
+          var seqs = list.filter(function (p) { return typeof p.numSeq === 'number'; }).sort(function (a, b) { return a.numSeq - b.numSeq; });
+          if (seqs.length >= 2 && seqs[seqs.length - 1].numSeq - seqs[0].numSeq >= 4) {
+            avisos.push({ t: c + ' • ' + seqs[0].etiqueta + ' parada enquanto já há ' + seqs[seqs.length - 1].etiqueta, d: 'NF ' + dataBR(seqs[0].dataNF) + ' (' + diasParada(seqs[0].dataNF) + 'd) • Validade 3m: ' + dataBR(seqs[0].validadeData) });
+          }
+          list.forEach(function (p) {
+            if (diasParada(p.dataNF) >= 10 || diasValidade(p.validadeData) <= 15) {
+              avisos.push({ t: c + ' • ' + p.etiqueta + ' (' + fmtPeso(p.pesoKg) + ')', d: 'NF ' + dataBR(p.dataNF) + ' (' + diasParada(p.dataNF) + 'd) • Validade 3m: ' + dataBR(p.validadeData) + ' (' + diasValidade(p.validadeData) + 'd)' });
+            }
+          });
+        });
+
+        return (
+          '<div class="panel"><div class="row"><div><h2>Dashboard Operacional</h2><p class="muted">Câmara Fria, Geladeira do Eli, alerta de recompra (≤ 5 peças) e validade de 3 meses.</p></div>' +
+            '<div class="btns">' +
+              (pend > 0 ? '<button type="button" class="btn btn-rose" data-go="historico">' + pend + ' alteração(ões) pendente(s)</button>' : '') +
+              '<button type="button" class="btn btn-amb" data-go="nf">+ Entrada NF</button>' +
+              '<button type="button" class="btn" data-go="abertura">Abrir Caixa (' + cxFechadas + ')</button>' +
+            '</div></div></div>' +
+          '<div class="g4" style="margin-bottom:14px;">' +
+            '<div class="panel" style="margin:0;"><div class="stat-lbl">Câmara Fria</div><div class="stat-num c-sky">' + cam.length + ' pçs</div><div class="muted">' + fmtPeso(cam.reduce(function (s, p) { return s + (Number(p.pesoKg) || 0); }, 0)) + '</div></div>' +
+            '<div class="panel" style="margin:0;"><div class="stat-lbl">Geladeira do Eli</div><div class="stat-num c-em">' + eli.length + ' pçs</div><div class="muted">' + fmtPeso(eli.reduce(function (s, p) { return s + (Number(p.pesoKg) || 0); }, 0)) + '</div></div>' +
+            '<div class="panel" style="margin:0;"><div class="stat-lbl">Aparas (Funcionário)</div><div class="stat-num c-amb">' + fmtPeso(totApara) + '</div><div class="muted">' + bai.length + ' baixada(s)</div></div>' +
+            '<div class="panel" style="margin:0;"><div class="stat-lbl">Perdas & Steaks</div><div class="stat-num c-rose">' + fmtPeso(totPerda + totSteak) + '</div><div class="muted">Perdas: ' + fmtPeso(totPerda) + ' • Steaks: ' + fmtPeso(totSteak) + '</div></div>' +
+          '</div>' +
+          '<div class="panel panel-amber"><h3 class="c-amb">Alerta de Recompra — Câmara Fria (5 peças ou menos)</h3><div class="g4">' +
+            alerta5.map(function (a) {
+              return '<div class="box" style="margin:0;"><div class="row"><div><strong>' + a.corte + '</strong><div class="muted">' + (a.qtd === 0 ? 'Zerado' : 'Restam ' + a.qtd + ' peça(s)') + '</div></div><strong class="c-amb" style="font-size:16px;">' + a.qtd + '</strong></div></div>';
+            }).join('') +
+          '</div></div>' +
+          '<div class="panel"><h3>Giro de Estoque, Peças Antigas Paradas & Validade (3 Meses)</h3>' +
+            (avisos.length === 0 ? '<p class="muted">Nenhuma peça antiga parada ou próxima do vencimento de 3 meses.</p>' : avisos.map(function (av) {
+              return '<div class="box"><strong>' + av.t + '</strong><div class="muted">' + av.d + '</div></div>';
+            }).join('')) +
+          '</div>'
+        );
+      }
+
+      /* 1. NF */
+      function resumoNFTexto() {
+        var pNF = parseFloat(draftPesoLiquidoNF) || 0;
+        var somaCortes = draftNF.reduce(function (s, r) { return s + (parseFloat(r.pesoTotalKg) || 0); }, 0);
+        var totCx = draftNF.reduce(function (s, r) { return s + (Math.max(1, parseInt(r.qtdCaixas, 10) || 1)); }, 0);
+        var mediaCx = totCx > 0 ? somaCortes / totCx : 0;
+
+        if (pNF <= 0 && somaCortes <= 0) {
+          return '<span class="muted">Informe o Peso Líquido da NF e o peso das caixas/cortes para conferir se bate (tolerância de 200g).</span>';
+        }
+        if (pNF <= 0) {
+          return '<span class="c-amb">Soma das caixas: <strong>' + fmtPeso(somaCortes) + '</strong> (' + totCx + ' cx • média ' + fmtPeso(mediaCx) + '/cx) — informe o Peso Líquido da NF para comparar.</span>';
+        }
+        var diff = somaCortes - pNF;
+        var absDiff = Math.abs(diff);
+        var statusHtml = '';
+        if (absDiff <= 0.2) {
+          statusHtml = '<span class="c-em"><strong>BATEU (dentro de 200g)!</strong> Dif: ' + (diff >= 0 ? '+' : '') + fmtPeso(diff) + '</span>';
+        } else if (diff > 0.2) {
+          statusHtml = '<span class="c-sky"><strong>Caixas acima da NF:</strong> +' + fmtPeso(diff) + ' (acima de 200g)</span>';
+        } else {
+          statusHtml = '<span class="c-rose"><strong>Faltou peso nas caixas vs. NF:</strong> ' + fmtPeso(diff) + ' (abaixo de 200g)</span>';
+        }
+        return '<div><strong>Peso Líquido NF:</strong> ' + fmtPeso(pNF) + ' • <strong>Soma Caixas:</strong> ' + fmtPeso(somaCortes) + ' (' + totCx + ' cx • ~' + fmtPeso(mediaCx) + '/cx)</div><div style="margin-top:4px;">' + statusHtml + '</div>';
+      }
+
+      function telaNF() {
+        return (
+          '<div class="panel"><h2>1. Entrada de Nota Fiscal (Múltiplos Cortes)</h2><p class="muted" style="margin-bottom:12px;">Informe o peso líquido da NF, as caixas e os cortes, e confira se bate com o peso das caixas.</p>' +
+            '<form id="formNF"><div class="g4" style="margin-bottom:12px;">' +
+              '<div><label>Número da NF</label><input id="nfNumero" required placeholder="Ex: 55102" /></div>' +
+              '<div><label>Data da NF (Validade +3 meses)</label><input id="nfData" type="date" required value="' + hojeISO() + '" /></div>' +
+              '<div><label>Peso Líquido Total da NF (kg)</label><input id="nfPesoLiq" type="number" step="0.001" min="0.001" value="' + draftPesoLiquidoNF + '" placeholder="Ex: 32.500" /></div>' +
+              '<div><div class="row"><label>Fornecedor</label><button type="button" class="btn btn-xs" id="btnAddForn" style="margin-bottom:4px;">+ Fornecedor</button></div>' +
+                '<select id="nfForn">' + db.fornecedores.map(function (f) { return '<option value="' + f + '">' + f + '</option>'; }).join('') + '</select></div>' +
+            '</div>' +
+            '<div class="box" style="padding:12px;margin-bottom:12px;"><div class="row" style="margin-bottom:10px;"><strong class="c-amb" style="font-size:12px;">Cortes & Caixas da NF</strong>' +
+              '<div class="btns"><button type="button" class="btn btn-xs" id="btnAddCarne">+ Cadastrar carne</button><button type="button" class="btn btn-xs btn-amb" id="btnAddCorteLinha">+ Adicionar corte</button></div></div>' +
+              draftNF.map(function (r, idx) {
+                return '<div class="g3" style="margin-bottom:8px;">' +
+                  '<div><label>Corte</label><select class="nf-corte" data-i="' + idx + '">' + db.cortes.map(function (c) { return '<option value="' + c + '"' + (r.corte === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
+                  '<div><label>Qtd. Caixas</label><input type="number" min="1" required class="nf-cx" data-i="' + idx + '" value="' + r.qtdCaixas + '" /></div>' +
+                  '<div><label>Peso Total do Corte / Caixas (kg)</label><input type="number" step="0.001" min="0.001" required class="nf-kg" data-i="' + idx + '" value="' + r.pesoTotalKg + '" placeholder="Ex: 16.000" />' +
+                    (draftNF.length > 1 ? '<button type="button" class="btn btn-xs btn-rose nf-del" data-i="' + idx + '" style="margin-top:6px;">Remover</button>' : '') + '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+            '<div id="nfConferenciaBox" class="box" style="margin-bottom:12px;">' + resumoNFTexto() + '</div>' +
+            '<div class="row"><div></div><button type="submit" class="btn btn-amb">Salvar Nota Fiscal</button></div></form></div>' +
+          '<div class="panel"><h3>Notas Fiscais Cadastradas (' + db.nfs.length + ')</h3>' +
+            (db.nfs.length === 0 ? '<p class="muted">Nenhuma NF lançada.</p>' : db.nfs.map(function (nf) {
+              var totCx = (nf.itens || []).reduce(function (s, x) { return s + (Number(x.qtdCaixas) || 0); }, 0);
+              var abCx = (nf.itens || []).reduce(function (s, x) { return s + (Number(x.caixasAbertas) || 0); }, 0);
+              var totKg = (nf.itens || []).reduce(function (s, x) { return s + (Number(x.pesoTotalKg) || 0); }, 0);
+              var pLiq = Number(nf.pesoLiquidoKg) || 0;
+              return '<div class="box"><div class="row"><strong>NF #' + nf.numero + ' • ' + nf.fornecedor + '</strong><span class="muted">' + abCx + '/' + totCx + ' cx • Caixas: ' + fmtPeso(totKg) + (pLiq > 0 ? ' • NF Líq: ' + fmtPeso(pLiq) : '') + '</span></div>' +
+                '<div class="muted">NF: ' + dataBR(nf.dataNF) + ' • Validade 3m: ' + dataBR(mais3Meses(nf.dataNF)) + '</div>' +
+                '<div class="muted" style="margin-top:4px;">' + (nf.itens || []).map(function (i) { return i.corte + ': ' + i.caixasAbertas + '/' + i.qtdCaixas + ' cx (' + fmtPeso(i.pesoTotalKg) + ')'; }).join(' | ') + '</div></div>';
+            }).join('')) +
+          '</div>'
+        );
+      }
+
+      /* 2. ABERTURA (TODAS AS CAIXAS INDIVIDUAIS) */
+      function todasCaixasFechadas() {
+        var lista = [];
+        db.nfs.forEach(function (nf) {
+          (nf.itens || []).forEach(function (it) {
+            var qtdCx = Math.max(1, Number(it.qtdCaixas) || 1);
+            var abertas = Math.max(0, Number(it.caixasAbertas) || 0);
+            var pesoPorCx = (Number(it.pesoTotalKg) || 0) / qtdCx;
+            for (var cx = abertas + 1; cx <= qtdCx; cx++) {
+              lista.push({
+                key: nf.id + '::' + it.uid + '::cx' + cx,
+                nfId: nf.id,
+                itemUid: it.uid,
+                nfNumero: nf.numero,
+                dataNF: nf.dataNF,
+                corte: it.corte,
+                cxNum: cx,
+                totalCx: qtdCx,
+                pesoCx: pesoPorCx
+              });
+            }
+          });
+        });
+        return lista;
+      }
+
+      function telaAbertura() {
+        var caixas = todasCaixasFechadas();
+        if (caixas.length > 0 && !caixas.some(function (c) { return c.key === caixaAbertaKey; })) {
+          caixaAbertaKey = caixas[0].key;
+          inicioManualAtivo = false;
+          inicioEtqAb = proximoSeqCorte(caixas[0].corte);
+          pesosAb = {};
+        }
+        var sel = caixas.find(function (c) { return c.key === caixaAbertaKey; }) || caixas[0];
+
+        if (sel && !inicioManualAtivo) {
+          inicioEtqAb = proximoSeqCorte(sel.corte);
+        }
+
+        var pecaHtml = '';
+        var soma = 0;
+        for (var i = 0; i < qtdPecasAb; i++) {
+          var seq = inicioEtqAb + i;
+          var v = pesosAb[i] !== undefined ? pesosAb[i] : '';
+          soma += parseFloat(v) || 0;
+          pecaHtml += '<div class="box" style="margin:0;"><div class="row"><strong class="c-amb">P' + seq + '</strong><input type="number" step="0.001" min="0.001" class="ab-p" data-i="' + i + '" style="width:92px;" placeholder="kg" value="' + v + '" /></div></div>';
+        }
+
+        return (
+          '<div class="panel"><h2>2. Abertura de Caixa</h2><p class="muted" style="margin-bottom:12px;">Todas as caixas fechadas aparecem separadas abaixo. Clique na caixa que deseja abrir, informe a quantidade de peças e o peso de cada peça para bater com o peso da caixa.</p>' +
+            (caixas.length === 0
+              ? '<div class="box row"><span class="muted">Nenhuma caixa fechada disponível para abrir.</span><button type="button" class="btn btn-amb" data-go="nf">Ir para 1. NF</button></div>'
+              : '<div class="g4" style="margin-bottom:14px;">' +
+                  caixas.map(function (c) {
+                    var ativa = sel && sel.key === c.key;
+                    return '<button type="button" class="box ab-pick-cx ' + (ativa ? 'box-sel' : '') + '" data-key="' + c.key + '" style="margin:0;text-align:left;cursor:pointer;">' +
+                      '<div class="row"><strong class="c-amb">NF #' + c.nfNumero + ' • ' + c.corte + '</strong><span class="muted">Cx ' + c.cxNum + '/' + c.totalCx + '</span></div>' +
+                      '<div style="margin-top:6px;"><strong>Peso Caixa: ' + fmtPeso(c.pesoCx) + '</strong></div>' +
+                      '<div class="c-sky" style="font-size:11px;margin-top:4px;">' + (ativa ? '● Selecionada para abrir' : 'Clique para abrir esta caixa') + '</div>' +
+                    '</button>';
+                  }).join('') +
+                '</div>' +
+                '<form id="formAb" class="box" style="padding:12px;">' +
+                  '<div class="row" style="margin-bottom:10px;"><strong class="c-sky">Abrindo: NF #' + sel.nfNumero + ' • ' + sel.corte + ' (Caixa ' + sel.cxNum + '/' + sel.totalCx + ')</strong><span class="muted">Próxima etiqueta do corte: P' + proximoSeqCorte(sel.corte) + '</span></div>' +
+                  '<div class="g3" style="margin-bottom:12px;">' +
+                    '<div><label>Peso da Caixa (kg)</label><input id="abPesoCx" type="number" step="0.001" min="0.001" required value="' + sel.pesoCx.toFixed(3) + '" /></div>' +
+                    '<div><label>Quantidade de Peças</label><input id="abQtdInp" type="number" min="1" max="50" value="' + qtdPecasAb + '" /></div>' +
+                    '<div><label>Número Inicial da Etiqueta (P...)</label><input id="abIniInp" type="number" min="1" value="' + inicioEtqAb + '" /></div>' +
+                  '</div>' +
+                  '<div class="row" style="margin-bottom:8px;"><strong>Peças: P' + inicioEtqAb + ' até P' + (inicioEtqAb + qtdPecasAb - 1) + '</strong><strong id="abSomaLbl" class="c-amb">Soma Peças: ' + fmtPeso(soma) + '</strong></div>' +
+                  '<div class="g4" style="margin-bottom:12px;">' + pecaHtml + '</div>' +
+                  '<div id="abStatus" class="box muted">Tolerância de 200g entre peso da caixa e soma das peças.</div>' +
+                  '<div class="row"><div></div><button type="submit" class="btn btn-sky">Confirmar Abertura & Enviar p/ Câmara Fria</button></div>' +
+                '</form>') +
+          '</div>'
+        );
+      }
+
+      /* 3. CÂMARA FRIA */
+      function telaCamara() {
+        var camAll = db.pecas.filter(function (p) { return p.local === 'camara'; });
+        var cortesVisiveis = filtroCam === 'Todos' ? db.cortes : [filtroCam];
+
+        return (
+          '<div class="panel"><div class="row" style="margin-bottom:10px;"><div><h2>3. Câmara Fria</h2><p class="muted">Selecione o corte para ver total em kg e peso médio por peça sem misturar carnes.</p></div><button type="button" class="btn btn-em" data-go="eli">Geladeira do Eli →</button></div>' +
+            '<div class="btns">' +
+              '<button type="button" class="btn btn-xs f-cam ' + (filtroCam === 'Todos' ? 'btn-amb' : '') + '" data-corte="Todos">Todos (' + camAll.length + ')</button>' +
+              db.cortes.map(function (c) {
+                var q = camAll.filter(function (p) { return p.corte === c; }).length;
+                return '<button type="button" class="btn btn-xs f-cam ' + (filtroCam === c ? 'btn-amb' : '') + '" data-corte="' + c + '">' + c + ' (' + q + ')</button>';
+              }).join('') +
+            '</div></div>' +
+          cortesVisiveis.map(function (c) {
+            var list = camAll.filter(function (p) { return p.corte === c; }).sort(function (a, b) { return a.numSeq - b.numSeq; });
+            var res = resumoGrupoCorte(list);
+            return '<div class="panel ' + (list.length <= 5 ? 'panel-amber' : '') + '">' +
+              '<div class="row" style="margin-bottom:10px;">' +
+                '<div><strong>' + c + '</strong> <span class="muted">• ' + res.qtd + ' peça(s) • Total: <strong class="c-sky">' + fmtPeso(res.somaKg) + '</strong> • Médio/peça: <strong class="c-amb">' + fmtPeso(res.mediaKg) + '</strong></span></div>' +
+                (list.length <= 5 ? '<span class="c-amb" style="font-size:11px;font-weight:800;">Alerta Recompra (≤ 5)</span>' : '') +
+              '</div>' +
+              (list.length === 0
+                ? '<p class="muted">Nenhuma peça de ' + c + ' na Câmara Fria.</p>'
+                : '<div class="g4">' + list.map(function (p) {
+                    return '<div class="card-peca"><div class="row"><button type="button" class="peca-click cam-send" data-id="' + p.id + '" style="flex:1;"><strong class="c-sky">' + p.etiqueta + '</strong> • <strong>' + fmtPeso(p.pesoKg) + '</strong></button><button type="button" class="dots-xs peca-dots" data-id="' + p.id + '">⋮</button></div>' +
+                      '<button type="button" class="peca-click cam-send" data-id="' + p.id + '" style="margin-top:4px;"><div class="muted">NF #' + p.nfNumero + ' • ' + diasParada(p.dataNF) + 'd parada</div><div class="c-amb" style="font-size:10px;">Val: ' + dataBR(p.validadeData) + '</div><div class="c-em" style="font-size:11px;font-weight:700;margin-top:4px;">Enviar p/ Eli →</div></button></div>';
+                  }).join('') + '</div>') +
+            '</div>';
+          }).join('')
+        );
+      }
+
+      /* 4. GELADEIRA ELI */
+      function telaEli() {
+        var eliAll = db.pecas.filter(function (p) { return p.local === 'eli'; });
+        var cortesVisiveis = filtroEli === 'Todos' ? db.cortes : [filtroEli];
+
+        return (
+          '<div class="panel"><h2>4. Geladeira do Eli</h2><p class="muted" style="margin-bottom:10px;">Filtre por corte para ver soma em kg e peso médio por peça. Clique na peça para marcar Em Uso/Baixa ou nos ⋮ para editar/excluir/mover.</p>' +
+            '<div class="btns">' +
+              '<button type="button" class="btn btn-xs f-eli ' + (filtroEli === 'Todos' ? 'btn-amb' : '') + '" data-corte="Todos">Todos (' + eliAll.length + ')</button>' +
+              db.cortes.map(function (c) {
+                var q = eliAll.filter(function (p) { return p.corte === c; }).length;
+                return '<button type="button" class="btn btn-xs f-eli ' + (filtroEli === c ? 'btn-amb' : '') + '" data-corte="' + c + '">' + c + ' (' + q + ')</button>';
+              }).join('') +
+            '</div></div>' +
+          cortesVisiveis.map(function (c) {
+            var list = eliAll.filter(function (p) { return p.corte === c; }).sort(function (a, b) { return a.numSeq - b.numSeq; });
+            var res = resumoGrupoCorte(list);
+            return '<div class="panel">' +
+              '<div class="row" style="margin-bottom:10px;">' +
+                '<div><strong>' + c + '</strong> <span class="muted">• ' + res.qtd + ' peça(s) • Total: <strong class="c-em">' + fmtPeso(res.somaKg) + '</strong> • Médio/peça: <strong class="c-amb">' + fmtPeso(res.mediaKg) + '</strong></span></div>' +
+              '</div>' +
+              (list.length === 0
+                ? '<p class="muted">Nenhuma peça de ' + c + ' na Geladeira do Eli.</p>'
+                : '<div class="g3">' + list.map(function (p) {
+                    return '<div class="card-peca"><div class="row"><button type="button" class="peca-click eli-act" data-id="' + p.id + '" style="flex:1;"><strong class="c-em">' + p.corte + ' • ' + p.etiqueta + '</strong> ' + (p.emUso ? '<span class="c-amb" style="font-size:11px;font-weight:900;">[EM USO]</span>' : '<span class="muted">[Disponível]</span>') + '</button><button type="button" class="dots-xs peca-dots" data-id="' + p.id + '">⋮</button></div>' +
+                      '<button type="button" class="peca-click eli-act" data-id="' + p.id + '" style="margin-top:6px;"><div><strong>' + fmtPeso(p.pesoKg) + '</strong></div><div class="muted">NF #' + p.nfNumero + ' • Val: ' + dataBR(p.validadeData) + '</div></button></div>';
+                  }).join('') + '</div>') +
+            '</div>';
+          }).join('')
+        );
+      }
+
+      /* 6. PERDAS, APARAS & STEAKS */
+      function telaPerdas() {
+        var pDia = db.perdas.filter(function (x) { return x.data === dataPerdas; });
+        var sDia = db.steaksPerdidos.filter(function (x) { return x.data === dataPerdas; });
+        return (
+          '<div class="panel"><div class="row"><div><h2>6. Perdas, Aparas & Steaks Perdidos</h2><p class="muted">Perdas (lixo limpeza), Aparas (funcionário) e Steaks Perdidos (gramatura variável + justificativa).</p></div><div><label>Data</label><input id="pDataSel" type="date" value="' + dataPerdas + '" /></div></div></div>' +
+          '<div class="panel"><h3>Perda (Lixo) ou Apara (Funcionário) — ' + dataBR(dataPerdas) + '</h3><form id="formPA"><div class="g4" style="margin-bottom:10px;">' +
+            '<div><label>Tipo</label><select id="paTipo"><option value="Perda">Perda (Lixo limpeza)</option><option value="Apara">Apara (Funcionário)</option></select></div>' +
+            '<div><label>Corte</label><select id="paCorte">' + db.cortes.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '</select></div>' +
+            '<div><label>Peso (kg)</label><input id="paPeso" type="number" step="0.001" min="0.001" required placeholder="Ex: 0.800" /></div>' +
+            '<div><label>Destino / Obs</label><input id="paObs" required placeholder="Ex: Proteína funcionário" /></div></div>' +
+            '<div class="row"><div></div><button type="submit" class="btn btn-amb">Salvar Perda / Apara</button></div></form></div>' +
+          '<div class="panel panel-rose"><div class="row" style="margin-bottom:10px;"><h3 class="c-rose">Steaks Perdidos — ' + dataBR(dataPerdas) + '</h3><button type="button" class="btn btn-xs btn-rose" id="btnAddSteak">+ Adicionar Steak</button></div>' +
+            '<form id="formSteaks">' + steaksDraft.map(function (st, idx) {
+              return '<div class="box"><div class="g3" style="margin-bottom:8px;">' +
+                '<div><label>Corte</label><select class="st-corte" data-i="' + idx + '">' + db.cortes.map(function (c) { return '<option value="' + c + '"' + (st.corte === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>' +
+                '<div><label>Qtd.</label><input type="number" min="1" required class="st-qtd" data-i="' + idx + '" value="' + st.qtd + '" /></div>' +
+                '<div><label>Gramatura (g)</label><input type="number" min="20" step="5" required class="st-gram" data-i="' + idx + '" value="' + st.gramaturaG + '" /></div></div>' +
+                '<div class="g2"><div><label>Peso Total (kg)</label><input type="number" step="0.001" min="0.001" required class="st-kg" data-i="' + idx + '" value="' + st.pesoKg + '" /></div>' +
+                '<div><label>Justificativa Individual</label><input type="text" required class="st-just" data-i="' + idx + '" value="' + st.justificativa + '" placeholder="Ex: Erro comanda / Tati / Eli" /></div></div>' +
+                (steaksDraft.length > 1 ? '<button type="button" class="btn btn-xs btn-rose st-del" data-i="' + idx + '" style="margin-top:6px;">Remover</button>' : '') + '</div>';
+            }).join('') +
+            '<div class="row"><div></div><button type="submit" class="btn btn-rose">Salvar Steaks Perdidos</button></div></form></div>' +
+          '<div class="panel"><h3>Lançamentos do Dia (' + (pDia.length + sDia.length) + ')</h3>' +
+            pDia.map(function (x) { return '<div class="box row"><div><strong>' + x.tipo + ' • ' + x.corte + '</strong><div class="muted">' + x.destinoObs + '</div></div><strong>' + fmtPeso(x.pesoKg) + '</strong></div>'; }).join('') +
+            sDia.map(function (x) { return '<div class="box row"><div><strong>Steak Perdido • ' + x.corte + ' (' + x.qtd + 'x ' + x.gramaturaG + 'g)</strong><div class="c-amb" style="font-size:11px;">Justificativa: ' + x.justificativa + '</div></div><strong class="c-rose">' + fmtPeso(x.pesoKg) + '</strong></div>'; }).join('') +
+          '</div>'
+        );
+      }
+
+      /* 7. BATIMENTO */
+      function telaBatimento() {
+        var bai = db.pecas.filter(function (p) { return p.local === 'baixada' && bateDataBat(p.dataBaixa); });
+        var prd = db.perdas.filter(function (p) { return bateDataBat(p.data); });
+        var stk = db.steaksPerdidos.filter(function (s) { return bateDataBat(s.data); });
+        var vnd = db.vendas.filter(function (v) { return bateDataBat(v.data); });
+        var lbl = modoBat === 'dia' ? 'Dia ' + dataBR(diaBat) : 'Período ' + dataBR(iniBat) + ' até ' + dataBR(fimBat);
+
+        var linhas = db.cortes.map(function (c) {
+          var bc = bai.filter(function (p) { return p.corte === c; });
+          var etqs = bc.map(function (p) { return p.etiqueta; }).join(', ') || '—';
+          var kgB = bc.reduce(function (s, p) { return s + (Number(p.pesoKg) || 0); }, 0);
+          var kgP = prd.filter(function (x) { return x.corte === c && x.tipo === 'Perda'; }).reduce(function (s, x) { return s + (Number(x.pesoKg) || 0); }, 0);
+          var kgA = prd.filter(function (x) { return x.corte === c && x.tipo === 'Apara'; }).reduce(function (s, x) { return s + (Number(x.pesoKg) || 0); }, 0);
+          var kgS = stk.filter(function (x) { return x.corte === c; }).reduce(function (s, x) { return s + (Number(x.pesoKg) || 0); }, 0);
+          var prt = vnd.filter(function (v) { return v.corte === c; }).reduce(function (s, v) { return s + (Number(v.pratos) || 0); }, 0);
+          var liq = Math.max(0, kgB - kgP - kgA - kgS);
+          var med = prt > 0 ? ((liq / prt) * 1000).toFixed(0) + ' g' : '—';
+          return '<tr><td><strong>' + c + '</strong></td><td class="c-sky">' + etqs + '</td><td class="c-em">' + fmtPeso(kgB) + '</td><td class="c-rose">' + fmtPeso(kgP) + '</td><td class="c-amb">' + fmtPeso(kgA) + '</td><td>' + fmtPeso(kgS) + '</td><td><strong>' + prt + '</strong></td><td class="c-amb"><strong>' + med + '</strong></td></tr>';
+        }).join('');
+
+        return (
+          '<div class="panel"><div class="row" style="margin-bottom:10px;"><div><h2>7. Batimento Diário / Período</h2><p class="muted">' + lbl + '</p></div>' +
+            '<div class="btns"><button type="button" class="btn btn-xs ' + (modoBat === 'dia' ? 'btn-amb' : '') + '" id="batModoDia">Dia</button><button type="button" class="btn btn-xs ' + (modoBat === 'periodo' ? 'btn-amb' : '') + '" id="batModoPer">Período</button></div></div>' +
+            (modoBat === 'dia'
+              ? '<div style="max-width:220px;margin-bottom:10px;"><label>Data</label><input id="batDiaIn" type="date" value="' + diaBat + '" /></div>'
+              : '<div class="g2" style="max-width:440px;margin-bottom:10px;"><div><label>De</label><input id="batIniIn" type="date" value="' + iniBat + '" /></div><div><label>Até</label><input id="batFimIn" type="date" value="' + fimBat + '" /></div></div>') +
+            '<form id="formVenda"><div class="g3">' +
+              '<div><label>Data Venda</label><input id="vdData" type="date" required value="' + (modoBat === 'dia' ? diaBat : fimBat) + '" /></div>' +
+              '<div><label>Corte</label><select id="vdCorte">' + db.cortes.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') + '</select></div>' +
+              '<div><label>Pratos Vendidos</label><div class="btns"><input id="vdQtd" type="number" min="1" required placeholder="Ex: 30" style="flex:1;" /><button type="submit" class="btn btn-amb">+ Lançar</button></div></div>' +
+            '</div></form></div>' +
+          '<div class="panel"><h3>Peso Médio Estimado por Bife (' + lbl + ')</h3><div class="tbl-wrap"><table><thead><tr><th>Corte</th><th>Etiquetas</th><th>Baixa Eli</th><th>Perdas</th><th>Aparas</th><th>Steaks Perd.</th><th>Pratos</th><th>Peso Médio/Bife</th></tr></thead><tbody>' + linhas + '</tbody></table></div></div>'
+        );
+      }
+
+      /* 8. HISTÓRICO DETALHADO (POR CORTE SEM EMBARALHAR) */
+      function telaHistorico() {
+        var cortesVer = filtroHistCorte === 'Todos' ? db.cortes : [filtroHistCorte];
+        var mods = db.historico.filter(function (h) { return h.isModificacao; });
+
+        var cardsCorte = cortesVer.map(function (c) {
+          var kgMesCorte = 0;
+          var cxMesCorte = 0;
+          db.nfs.forEach(function (nf) {
+            if ((nf.dataNF || '').indexOf(mesHist) === 0) {
+              (nf.itens || []).forEach(function (it) {
+                if (it.corte === c) {
+                  kgMesCorte += Number(it.pesoTotalKg) || 0;
+                  cxMesCorte += Number(it.qtdCaixas) || 0;
+                }
+              });
+            }
+          });
+          var camCorte = resumoGrupoCorte(db.pecas.filter(function (p) { return p.local === 'camara' && p.corte === c; }));
+          var eliCorte = resumoGrupoCorte(db.pecas.filter(function (p) { return p.local === 'eli' && p.corte === c; }));
+
+          return '<div class="panel" style="margin:0;">' +
+            '<h3 class="c-amb">' + c + '</h3>' +
+            '<div class="box"><div class="stat-lbl">Entrou no Mês (' + mesHist + ')</div><div class="stat-num">' + fmtPeso(kgMesCorte) + '</div><div class="muted">' + cxMesCorte + ' caixa(s)</div></div>' +
+            '<div class="box"><div class="stat-lbl c-sky">Câmara Fria</div><div class="stat-num c-sky">' + fmtPeso(camCorte.somaKg) + '</div><div class="muted">' + camCorte.qtd + ' pç(s) • Médio/peça: ' + fmtPeso(camCorte.mediaKg) + '</div></div>' +
+            '<div class="box" style="margin:0;"><div class="stat-lbl c-em">Geladeira do Eli</div><div class="stat-num c-em">' + fmtPeso(eliCorte.somaKg) + '</div><div class="muted">' + eliCorte.qtd + ' pç(s) • Médio/peça: ' + fmtPeso(eliCorte.mediaKg) + '</div></div>' +
+          '</div>';
+        }).join('');
+
+        return (
+          '<div class="panel"><div class="row" style="margin-bottom:10px;"><div><h2>8. Histórico Detalhado & Modificações</h2><p class="muted">Veja cada corte separado por soma total em kg e peso médio por peça, sem misturar carnes.</p></div><div><label>Mês</label><input id="histMesIn" type="month" value="' + mesHist + '" /></div></div>' +
+            '<div class="btns">' +
+              '<button type="button" class="btn btn-xs f-hist ' + (filtroHistCorte === 'Todos' ? 'btn-amb' : '') + '" data-corte="Todos">Todos os Cortes</button>' +
+              db.cortes.map(function (c) {
+                return '<button type="button" class="btn btn-xs f-hist ' + (filtroHistCorte === c ? 'btn-amb' : '') + '" data-corte="' + c + '">' + c + '</button>';
+              }).join('') +
+            '</div></div>' +
+          '<div class="g3" style="margin-bottom:14px;">' + cardsCorte + '</div>' +
+          '<div class="panel panel-amber"><h3 class="c-amb">Modificações Realizadas (' + mods.length + ')</h3>' +
+            (mods.length === 0 ? '<p class="muted">Nenhuma modificação feita ainda.</p>' : mods.map(function (m) {
+              return '<div class="box"><div class="row"><strong>' + m.acao + ' • ' + (m.okConferido ? '<span class="c-em">OK Dado</span>' : '<span class="c-rose">Pendente de OK</span>') + '</strong><span class="muted">' + m.dataHora + '</span></div>' +
+                '<div style="margin-top:4px;">' + m.detalhe + '</div><div class="c-amb" style="font-size:11px;margin-top:2px;">Justificativa: ' + (m.justificativa || '(sem justificativa)') + '</div>' +
+                '<div class="btns" style="margin-top:8px;"><button type="button" class="btn btn-xs btn-em h-ok" data-id="' + m.id + '">' + (m.okConferido ? '✓ OK Dado' : 'Dar OK') + '</button><button type="button" class="btn btn-xs h-adm" data-pid="' + (m.pecaId || '') + '">Alterar no ADM →</button></div></div>';
+            }).join('')) +
+          '</div>' +
+          '<div class="panel"><h3>Histórico Completo (' + db.historico.length + ')</h3>' + db.historico.map(function (h) {
+            return '<div class="box"><div class="row"><strong class="c-amb">' + h.acao + '</strong><span class="muted">' + h.dataHora + '</span></div><div>' + h.detalhe + '</div>' + (h.justificativa ? '<div class="c-rose" style="font-size:11px;">Justificativa: ' + h.justificativa + '</div>' : '') + '</div>';
+          }).join('') + '</div>'
+        );
+      }
+
+      /* ADM */
+      function telaADM() {
+        if (!admLiberado) {
+          return '<div class="panel" style="max-width:420px;margin:0 auto;"><h2 class="c-amb">Área ADM</h2><p class="muted" style="margin-bottom:12px;">Digite a senha para alterar pesos, voltar carne, editar justificativas e reiniciar do zero.</p><form id="formAdmLogin"><label>Senha ADM</label><div class="btns" style="margin-bottom:10px;"><input id="admSenha" type="password" required placeholder="Senha" style="flex:1;" /><button type="button" class="btn btn-xs" id="btnVerSenha">Ver</button></div><button type="submit" class="btn btn-amb" style="width:100%;">Entrar</button></form></div>';
+        }
+        var list = db.pecas.slice().sort(function (a, b) { return a.id === pecaDestaque ? -1 : (b.id === pecaDestaque ? 1 : 0); });
+        return (
+          '<div class="panel panel-amber"><div class="row"><div><h2 class="c-amb">Painel ADM</h2><p class="muted">Altere pesos, volte carnes, exclua peças, edite justificativas ou reinicie o sistema do zero.</p></div><div class="btns"><button type="button" class="btn btn-rose" id="btnZerarTudo">Reiniciar Sistema do Zero</button><button type="button" class="btn" id="btnSairAdm">Sair</button></div></div></div>' +
+          '<div class="panel"><h3>Peças (' + list.length + ')</h3>' + list.map(function (p) {
+            return '<div class="box row"><div><strong>' + p.corte + ' • ' + p.etiqueta + '</strong> <span class="c-amb">' + fmtPeso(p.pesoKg) + '</span> <span class="muted">(' + p.local + ')</span></div><div class="btns"><button type="button" class="btn btn-xs btn-amb adm-peso" data-id="' + p.id + '">Mudar Peso</button><button type="button" class="btn btn-xs btn-sky adm-mover" data-id="' + p.id + '">Voltar / Mover</button><button type="button" class="btn btn-xs btn-rose adm-del" data-id="' + p.id + '">Excluir</button></div></div>';
+          }).join('') + '</div>' +
+          '<div class="panel"><h3>Justificativas no Histórico (' + db.historico.length + ')</h3>' + db.historico.map(function (h) {
+            return '<div class="box"><div class="row"><strong class="c-amb">' + h.acao + '</strong><span class="muted">' + h.dataHora + '</span></div><div>' + h.detalhe + '</div><div class="row" style="margin-top:6px;"><span class="c-rose" style="font-size:11px;">Justificativa: ' + (h.justificativa || '(vazia)') + '</span><button type="button" class="btn btn-xs adm-just" data-id="' + h.id + '">Editar Justificativa</button></div></div>';
+          }).join('') + '</div>'
+        );
+      }
+
+      function atualizarBoxNF() {
+        var b = document.getElementById('nfConferenciaBox');
+        if (b) b.innerHTML = resumoNFTexto();
+      }
+
+      /* POPUPS DE AÇÃO NOS TRÊS PONTINHOS (⋮) DA PEÇA */
+      function abrirMenuPeca(pecaId) {
+        var p = db.pecas.find(function (x) { return x.id === pecaId; });
+        if (!p) return;
+        abrirPop(
+          '<h3>' + p.corte + ' • ' + p.etiqueta + ' (' + fmtPeso(p.pesoKg) + ')</h3>' +
+          '<p class="muted" style="margin-bottom:10px;">Ações da peça</p>' +
+          '<div class="btns" style="flex-direction:column;">' +
+            '<button type="button" class="btn btn-amb" id="mpBtnPeso">Mudar Peso</button>' +
+            '<button type="button" class="btn btn-sky" id="mpBtnMover">Voltar / Mover Peça</button>' +
+            '<button type="button" class="btn btn-rose" id="mpBtnExcluir">Excluir Peça</button>' +
+          '</div>' +
+          '<div class="btns" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-xs" id="mpFechar">Fechar</button></div>'
+        );
+        document.getElementById('mpFechar').addEventListener('click', fecharPop);
+        document.getElementById('mpBtnPeso').addEventListener('click', function () { abrirPopMudarPeso(p); });
+        document.getElementById('mpBtnMover').addEventListener('click', function () { abrirPopMoverPeca(p); });
+        document.getElementById('mpBtnExcluir').addEventListener('click', function () { abrirPopExcluirPeca(p); });
+      }
+
+      function abrirPopMudarPeso(p) {
+        abrirPop(
+          '<h3>Mudar Peso • ' + p.corte + ' ' + p.etiqueta + '</h3>' +
+          '<form id="fEp"><label>Novo Peso (kg)</label><input id="epKg" type="number" step="0.001" min="0.001" required value="' + p.pesoKg + '" style="margin-bottom:8px;" />' +
+          '<label>Justificativa</label><input id="epJs" type="text" placeholder="Ex: Conferência balança" />' +
+          '<div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn" id="epCn">Cancelar</button><button type="submit" class="btn btn-amb">Salvar</button></div></form>'
+        );
+        document.getElementById('epCn').addEventListener('click', fecharPop);
+        document.getElementById('fEp').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var ant = p.pesoKg;
+          var nov = parseFloat(document.getElementById('epKg').value) || p.pesoKg;
+          var js = (document.getElementById('epJs').value || '').trim();
+          p.pesoKg = nov;
+          registrarLog('Alteração de Peso', p.corte + ' ' + p.etiqueta + ': ' + fmtPeso(ant) + ' -> ' + fmtPeso(nov), 'Operação', js, true, p.id);
+          salvarDB(); fecharPop(); renderTela();
+        });
+      }
+
+      function abrirPopMoverPeca(p) {
+        abrirPop(
+          '<h3 class="c-sky">Voltar / Mover • ' + p.corte + ' ' + p.etiqueta + '</h3>' +
+          '<form id="fMv"><label>Destino</label><select id="mvDst" style="margin-bottom:8px;">' +
+            '<option value="camara"' + (p.local === 'camara' ? ' selected' : '') + '>Câmara Fria</option>' +
+            '<option value="eli"' + (p.local === 'eli' ? ' selected' : '') + '>Geladeira do Eli</option>' +
+            '<option value="baixada"' + (p.local === 'baixada' ? ' selected' : '') + '>Baixada</option>' +
+          '</select><label>Justificativa</label><input id="mvJs" type="text" placeholder="Ex: Retorno da carne" />' +
+          '<div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn" id="mvCn">Cancelar</button><button type="submit" class="btn btn-sky">Confirmar</button></div></form>'
+        );
+        document.getElementById('mvCn').addEventListener('click', fecharPop);
+        document.getElementById('fMv').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var orig = p.local;
+          var dst = document.getElementById('mvDst').value;
+          var js = (document.getElementById('mvJs').value || '').trim();
+          p.local = dst;
+          if (dst !== 'eli') p.emUso = false;
+          if (dst !== 'baixada') p.dataBaixa = null;
+          registrarLog('Movimentação de Peça', p.corte + ' ' + p.etiqueta + ': ' + orig + ' -> ' + dst, 'Operação', js, true, p.id);
+          salvarDB(); fecharPop(); renderTela();
+        });
+      }
+
+      function abrirPopExcluirPeca(p) {
+        abrirPop(
+          '<h3 class="c-rose">Excluir Peça • ' + p.corte + ' ' + p.etiqueta + '</h3>' +
+          '<p class="muted" style="margin-bottom:8px;">Remove ' + p.corte + ' ' + p.etiqueta + ' (' + fmtPeso(p.pesoKg) + ') e registra no histórico.</p>' +
+          '<form id="fEx"><label>Justificativa</label><input id="exJs" type="text" required placeholder="Ex: Etiqueta duplicada / erro abertura" />' +
+          '<div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn" id="exCn">Cancelar</button><button type="submit" class="btn btn-rose">Excluir Peça</button></div></form>'
+        );
+        document.getElementById('exCn').addEventListener('click', fecharPop);
+        document.getElementById('fEx').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var js = (document.getElementById('exJs').value || '').trim();
+          db.pecas = db.pecas.filter(function (x) { return x.id !== p.id; });
+          registrarLog('Exclusão de Peça', p.corte + ' ' + p.etiqueta + ' (' + fmtPeso(p.pesoKg) + ') excluída', 'Operação', js, true, '');
+          salvarDB(); fecharPop(); renderTela();
+        });
+      }
+
+      /* LIGAÇÃO DE EVENTOS APÓS RENDER */
+      function bindEvents() {
+        var formNF = document.getElementById('formNF');
+        if (formNF) {
+          var nfPesoLiq = document.getElementById('nfPesoLiq');
+          if (nfPesoLiq) {
+            nfPesoLiq.addEventListener('input', function () {
+              draftPesoLiquidoNF = nfPesoLiq.value;
+              atualizarBoxNF();
+            });
+          }
+          formNF.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var num = (document.getElementById('nfNumero').value || '').trim();
+            var dt = document.getElementById('nfData').value || hojeISO();
+            var pLiq = parseFloat(draftPesoLiquidoNF) || 0;
+            var fn = document.getElementById('nfForn').value || 'Fornecedor';
+            var itens = draftNF.map(function (r, i) {
+              return { uid: 'IT_' + Date.now() + '_' + i, corte: r.corte, qtdCaixas: Math.max(1, parseInt(r.qtdCaixas, 10) || 1), pesoTotalKg: parseFloat(r.pesoTotalKg) || 0, caixasAbertas: 0 };
+            }).filter(function (x) { return x.pesoTotalKg > 0; });
+            if (!num || !itens.length) return;
+            var somaCx = itens.reduce(function (s, x) { return s + x.pesoTotalKg; }, 0);
+            db.nfs.unshift({ id: 'NF_' + Date.now(), numero: num, fornecedor: fn, dataNF: dt, pesoLiquidoKg: pLiq, itens: itens });
+            registrarLog('Entrada de NF', 'NF #' + num + ' (' + fn + ')' + (pLiq > 0 ? ' • NF Líq: ' + fmtPeso(pLiq) : '') + ' • Caixas: ' + fmtPeso(somaCx) + ' (' + itens.map(function (x) { return x.corte + ' ' + x.qtdCaixas + 'cx/' + fmtPeso(x.pesoTotalKg); }).join(' + ') + ')', 'Operação', '', false, '');
+            draftPesoLiquidoNF = '';
+            draftNF = [{ corte: db.cortes[0] || 'Ancho', qtdCaixas: 1, pesoTotalKg: '' }];
+            salvarDB(); renderTela();
+          });
+        }
+        var btnAddCorteLinha = document.getElementById('btnAddCorteLinha');
+        if (btnAddCorteLinha) btnAddCorteLinha.addEventListener('click', function () { draftNF.push({ corte: db.cortes[draftNF.length % db.cortes.length] || 'Chorizo', qtdCaixas: 1, pesoTotalKg: '' }); renderTela(); });
+        var btnAddCarne = document.getElementById('btnAddCarne');
+        if (btnAddCarne) btnAddCarne.addEventListener('click', function () {
+          abrirPop('<h3>Cadastrar Carne</h3><form id="popF1"><label>Nome</label><input id="popN1" required placeholder="Ex: Assado de Tira" /><div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn" id="popC1">Cancelar</button><button type="submit" class="btn btn-amb">Salvar</button></div></form>');
+          document.getElementById('popC1').addEventListener('click', fecharPop);
+          document.getElementById('popF1').addEventListener('submit', function (ev) {
+            ev.preventDefault(); var n = (document.getElementById('popN1').value || '').trim();
+            if (n && db.cortes.indexOf(n) === -1) { db.cortes.push(n); registrarLog('Cadastro de Carne', 'Corte "' + n + '"', 'Operação', '', false, ''); salvarDB(); }
+            if (draftNF.length) draftNF[draftNF.length - 1].corte = n;
+            fecharPop(); renderTela();
+          });
+        });
+        var btnAddForn = document.getElementById('btnAddForn');
+        if (btnAddForn) btnAddForn.addEventListener('click', function () {
+          abrirPop('<h3>Cadastrar Fornecedor</h3><form id="popF2"><label>Nome</label><input id="popN2" required placeholder="Ex: Frigorífico Sul" /><div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn" id="popC2">Cancelar</button><button type="submit" class="btn btn-amb">Salvar</button></div></form>');
+          document.getElementById('popC2').addEventListener('click', fecharPop);
+          document.getElementById('popF2').addEventListener('submit', function (ev) {
+            ev.preventDefault(); var n = (document.getElementById('popN2').value || '').trim();
+            if (n && db.fornecedores.indexOf(n) === -1) { db.fornecedores.push(n); registrarLog('Cadastro de Fornecedor', 'Fornecedor "' + n + '"', 'Operação', '', false, ''); salvarDB(); }
+            fecharPop(); renderTela();
+          });
+        });
+        document.querySelectorAll('.nf-corte').forEach(function (el) { el.addEventListener('change', function () { draftNF[Number(el.dataset.i)].corte = el.value; }); });
+        document.querySelectorAll('.nf-cx').forEach(function (el) { el.addEventListener('input', function () { draftNF[Number(el.dataset.i)].qtdCaixas = Math.max(1, parseInt(el.value, 10) || 1); atualizarBoxNF(); }); });
+        document.querySelectorAll('.nf-kg').forEach(function (el) { el.addEventListener('input', function () { draftNF[Number(el.dataset.i)].pesoTotalKg = el.value; atualizarBoxNF(); }); });
+        document.querySelectorAll('.nf-del').forEach(function (el) { el.addEventListener('click', function () { if (draftNF.length > 1) { draftNF.splice(Number(el.dataset.i), 1); renderTela(); } }); });
+
+        document.querySelectorAll('.ab-pick-cx').forEach(function (el) {
+          el.addEventListener('click', function () {
+            caixaAbertaKey = el.dataset.key;
+            inicioManualAtivo = false;
+            pesosAb = {};
+            var f = todasCaixasFechadas().find(function (x) { return x.key === caixaAbertaKey; });
+            if (f) inicioEtqAb = proximoSeqCorte(f.corte);
+            renderTela();
+          });
+        });
+
+        var formAb = document.getElementById('formAb');
+        if (formAb) {
+          var abQtdInp = document.getElementById('abQtdInp');
+          if (abQtdInp) abQtdInp.addEventListener('input', function () { qtdPecasAb = Math.max(1, Math.min(50, parseInt(abQtdInp.value, 10) || 1)); renderTela(); });
+          var abIniInp = document.getElementById('abIniInp');
+          if (abIniInp) abIniInp.addEventListener('input', function () { inicioManualAtivo = true; inicioEtqAb = Math.max(1, parseInt(abIniInp.value, 10) || 1); renderTela(); });
+          document.querySelectorAll('.ab-p').forEach(function (el) {
+            el.addEventListener('input', function () {
+              pesosAb[Number(el.dataset.i)] = el.value;
+              var s = 0; for (var k = 0; k < qtdPecasAb; k++) s += parseFloat(pesosAb[k]) || 0;
+              var lbl = document.getElementById('abSomaLbl'); if (lbl) lbl.textContent = 'Soma Peças: ' + fmtPeso(s);
+              var pc = parseFloat(document.getElementById('abPesoCx').value) || 0, diff = s - pc;
+              var st = document.getElementById('abStatus');
+              if (st) {
+                if (s <= 0) st.innerHTML = '<span class="muted">Tolerância de 200g entre peso da caixa e soma das peças.</span>';
+                else if (Math.abs(diff) <= 0.2) st.innerHTML = '<span class="c-em">Dentro da tolerância (200g) • Dif: ' + (diff >= 0 ? '+' : '') + fmtPeso(diff) + '</span>';
+                else st.innerHTML = '<span class="c-amb">Diferença acima de 200g (' + (diff >= 0 ? '+' : '') + fmtPeso(diff) + ') — sem bloqueio.</span>';
+              }
+            });
+          });
+          formAb.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var caixas = todasCaixasFechadas();
+            var sel = caixas.find(function (c) { return c.key === caixaAbertaKey; }) || caixas[0];
+            if (!sel) return;
+            var nf = db.nfs.find(function (x) { return x.id === sel.nfId; });
+            var it = nf && (nf.itens || []).find(function (x) { return x.uid === sel.itemUid; });
+            if (!nf || !it) return;
+            var novas = [];
+            for (var i = 0; i < qtdPecasAb; i++) {
+              var peso = parseFloat(pesosAb[i]);
+              if (!peso || peso <= 0) {
+                abrirPop('<h3 class="c-amb">Peso Pendente</h3><p class="muted">Informe o peso de P' + (inicioEtqAb + i) + '.</p><div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn btn-amb" id="popOk">OK</button></div>');
+                document.getElementById('popOk').addEventListener('click', fecharPop); return;
+              }
+              var seq = inicioEtqAb + i;
+              novas.push({ id: 'PC_' + Date.now() + '_' + i, etiqueta: 'P' + seq, numSeq: seq, corte: it.corte, pesoKg: peso, nfId: nf.id, nfNumero: nf.numero, itemUid: it.uid, dataNF: nf.dataNF, validadeData: mais3Meses(nf.dataNF), local: 'camara', emUso: false, dataBaixa: null });
+            }
+            it.caixasAbertas = (Number(it.caixasAbertas) || 0) + 1;
+            db.pecas = db.pecas.concat(novas);
+            registrarLog('Abertura de Caixa', 'NF #' + nf.numero + ' • ' + it.corte + ' (Cx ' + sel.cxNum + '/' + sel.totalCx + ') -> ' + novas.length + ' peças (P' + inicioEtqAb + '..P' + (inicioEtqAb + qtdPecasAb - 1) + ')', 'Operação', '', false, '');
+            pesosAb = {}; caixaAbertaKey = ''; inicioManualAtivo = false;
+            salvarDB(); aba = 'camara'; renderTela();
+          });
+        }
+
+        document.querySelectorAll('.f-cam').forEach(function (el) { el.addEventListener('click', function () { filtroCam = el.dataset.corte; renderTela(); }); });
+        document.querySelectorAll('.f-eli').forEach(function (el) { el.addEventListener('click', function () { filtroEli = el.dataset.corte; renderTela(); }); });
+        document.querySelectorAll('.f-hist').forEach(function (el) { el.addEventListener('click', function () { filtroHistCorte = el.dataset.corte; renderTela(); }); });
+
+        document.querySelectorAll('.peca-dots').forEach(function (el) {
+          el.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            abrirMenuPeca(el.dataset.id);
+          });
+        });
+
+        document.querySelectorAll('.cam-send').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var p = db.pecas.find(function (x) { return x.id === el.dataset.id; }); if (!p) return;
+            abrirPop('<h3>Enviar para Geladeira do Eli</h3><p class="muted">Mover <strong>' + p.corte + ' • ' + p.etiqueta + '</strong> (' + fmtPeso(p.pesoKg) + ') para o Eli?</p><div class="btns" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" id="cNo">Cancelar</button><button type="button" class="btn btn-em" id="cYes">Confirmar</button></div>');
+            document.getElementById('cNo').addEventListener('click', fecharPop);
+            document.getElementById('cYes').addEventListener('click', function () { p.local = 'eli'; p.emUso = false; registrarLog('Câmara → Eli', p.corte + ' ' + p.etiqueta + ' (' + fmtPeso(p.pesoKg) + ')', 'Operação', '', false, p.id); salvarDB(); fecharPop(); renderTela(); });
+          });
+        });
+
+        document.querySelectorAll('.eli-act').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var p = db.pecas.find(function (x) { return x.id === el.dataset.id; }); if (!p) return;
+            abrirPop('<h3>' + p.corte + ' • ' + p.etiqueta + ' (' + fmtPeso(p.pesoKg) + ')</h3>' +
+              '<button type="button" class="btn btn-amb" id="eUso" style="width:100%;margin-bottom:8px;">' + (p.emUso ? 'Desmarcar Em Uso' : 'Marcar como Em Uso') + '</button>' +
+              '<div class="box"><div class="c-em" style="font-size:12px;font-weight:700;margin-bottom:6px;">Baixa Produtiva (' + p.etiqueta + ')</div><input id="eDt" type="date" value="' + hojeISO() + '" style="margin-bottom:6px;" /><button type="button" class="btn btn-em" id="eBaixa" style="width:100%;">Confirmar Baixa</button></div>' +
+              '<button type="button" class="btn" id="eVolt" style="width:100%;">Voltar para Câmara Fria</button>' +
+              '<div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn btn-xs" id="eFech">Fechar</button></div>');
+            document.getElementById('eFech').addEventListener('click', fecharPop);
+            document.getElementById('eUso').addEventListener('click', function () { p.emUso = !p.emUso; registrarLog('Geladeira Eli', p.corte + ' ' + p.etiqueta + ' -> ' + (p.emUso ? 'Em Uso' : 'Disponível'), 'Operação', '', false, p.id); salvarDB(); fecharPop(); renderTela(); });
+            document.getElementById('eBaixa').addEventListener('click', function () { p.local = 'baixada'; p.emUso = false; p.dataBaixa = document.getElementById('eDt').value || hojeISO(); registrarLog('Baixa Produtiva', p.corte + ' ' + p.etiqueta + ' (' + fmtPeso(p.pesoKg) + ') em ' + dataBR(p.dataBaixa), 'Operação', '', false, p.id); salvarDB(); fecharPop(); renderTela(); });
+            document.getElementById('eVolt').addEventListener('click', function () { p.local = 'camara'; p.emUso = false; p.dataBaixa = null; registrarLog('Volta Câmara Fria', p.corte + ' ' + p.etiqueta, 'Operação', '', true, p.id); salvarDB(); fecharPop(); renderTela(); });
+          });
+        });
+
+        var pDataSel = document.getElementById('pDataSel');
+        if (pDataSel) pDataSel.addEventListener('change', function () { dataPerdas = pDataSel.value || hojeISO(); renderTela(); });
+        var formPA = document.getElementById('formPA');
+        if (formPA) formPA.addEventListener('submit', function (e) {
+          e.preventDefault(); var tipo = document.getElementById('paTipo').value, corte = document.getElementById('paCorte').value, peso = parseFloat(document.getElementById('paPeso').value) || 0, obs = (document.getElementById('paObs').value || '').trim();
+          if (peso <= 0) return; db.perdas.unshift({ id: 'PA_' + Date.now(), data: dataPerdas, tipo: tipo, corte: corte, pesoKg: peso, destinoObs: obs }); registrarLog(tipo, dataBR(dataPerdas) + ' • ' + corte + ' ' + fmtPeso(peso) + ' (' + obs + ')', 'Operação', '', false, ''); salvarDB(); renderTela();
+        });
+        var btnAddSteak = document.getElementById('btnAddSteak');
+        if (btnAddSteak) btnAddSteak.addEventListener('click', function () { steaksDraft.push({ corte: db.cortes[steaksDraft.length % db.cortes.length] || 'Chorizo', qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' }); renderTela(); });
+        document.querySelectorAll('.st-corte').forEach(function (el) { el.addEventListener('change', function () { steaksDraft[Number(el.dataset.i)].corte = el.value; }); });
+        document.querySelectorAll('.st-qtd').forEach(function (el) { el.addEventListener('input', function () { var r = steaksDraft[Number(el.dataset.i)]; r.qtd = Math.max(1, parseInt(el.value, 10) || 1); r.pesoKg = ((r.qtd * (parseFloat(r.gramaturaG) || 0)) / 1000).toFixed(3); renderTela(); }); });
+        document.querySelectorAll('.st-gram').forEach(function (el) { el.addEventListener('input', function () { var r = steaksDraft[Number(el.dataset.i)]; r.gramaturaG = Math.max(0, parseFloat(el.value) || 0); r.pesoKg = ((r.qtd * r.gramaturaG) / 1000).toFixed(3); renderTela(); }); });
+        document.querySelectorAll('.st-kg').forEach(function (el) { el.addEventListener('input', function () { steaksDraft[Number(el.dataset.i)].pesoKg = el.value; }); });
+        document.querySelectorAll('.st-just').forEach(function (el) { el.addEventListener('input', function () { steaksDraft[Number(el.dataset.i)].justificativa = el.value; }); });
+        document.querySelectorAll('.st-del').forEach(function (el) { el.addEventListener('click', function () { if (steaksDraft.length > 1) { steaksDraft.splice(Number(el.dataset.i), 1); renderTela(); } }); });
+        var formSteaks = document.getElementById('formSteaks');
+        if (formSteaks) formSteaks.addEventListener('submit', function (e) {
+          e.preventDefault(); var ok = steaksDraft.filter(function (r) { return (parseFloat(r.pesoKg) || 0) > 0 && (r.justificativa || '').trim().length > 0; });
+          if (!ok.length) return; ok.forEach(function (r, i) { db.steaksPerdidos.unshift({ id: 'SP_' + Date.now() + '_' + i, data: dataPerdas, corte: r.corte, qtd: Math.max(1, parseInt(r.qtd, 10) || 1), gramaturaG: parseFloat(r.gramaturaG) || 0, pesoKg: parseFloat(r.pesoKg) || 0, justificativa: r.justificativa.trim() }); registrarLog('Steak Perdido', dataBR(dataPerdas) + ' • ' + r.corte + ' ' + r.qtd + 'x (' + fmtPeso(r.pesoKg) + ')', 'Operação', r.justificativa.trim(), false, ''); });
+          steaksDraft = [{ corte: db.cortes[0] || 'Ancho', qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' }]; salvarDB(); renderTela();
+        });
+
+        var batModoDia = document.getElementById('batModoDia');
+        if (batModoDia) batModoDia.addEventListener('click', function () { modoBat = 'dia'; renderTela(); });
+        var batModoPer = document.getElementById('batModoPer');
+        if (batModoPer) batModoPer.addEventListener('click', function () { modoBat = 'periodo'; renderTela(); });
+        var batDiaIn = document.getElementById('batDiaIn');
+        if (batDiaIn) batDiaIn.addEventListener('change', function () { diaBat = batDiaIn.value || hojeISO(); renderTela(); });
+        var batIniIn = document.getElementById('batIniIn');
+        if (batIniIn) batIniIn.addEventListener('change', function () { iniBat = batIniIn.value || hojeISO(); renderTela(); });
+        var batFimIn = document.getElementById('batFimIn');
+        if (batFimIn) batFimIn.addEventListener('change', function () { fimBat = batFimIn.value || hojeISO(); renderTela(); });
+        var formVenda = document.getElementById('formVenda');
+        if (formVenda) formVenda.addEventListener('submit', function (e) {
+          e.preventDefault(); var dt = document.getElementById('vdData').value || hojeISO(), ct = document.getElementById('vdCorte').value, qt = parseInt(document.getElementById('vdQtd').value, 10) || 0;
+          if (qt <= 0) return; var ex = db.vendas.find(function (v) { return v.data === dt && v.corte === ct; }); if (ex) ex.pratos = (Number(ex.pratos) || 0) + qt; else db.vendas.push({ id: 'VD_' + Date.now(), data: dt, corte: ct, pratos: qt });
+          registrarLog('Venda de Pratos', dataBR(dt) + ' • +' + qt + ' ' + ct, 'Operação', '', false, ''); salvarDB(); renderTela();
+        });
+
+        var histMesIn = document.getElementById('histMesIn');
+        if (histMesIn) histMesIn.addEventListener('change', function () { mesHist = histMesIn.value || hojeISO().slice(0, 7); renderTela(); });
+        document.querySelectorAll('.h-ok').forEach(function (el) { el.addEventListener('click', function () { var h = db.historico.find(function (x) { return x.id === el.dataset.id; }); if (h) { h.okConferido = true; salvarDB(); renderTela(); } }); });
+        document.querySelectorAll('.h-adm').forEach(function (el) { el.addEventListener('click', function () { pecaDestaque = el.dataset.pid || ''; aba = 'adm'; renderTela(); }); });
+
+        var formAdmLogin = document.getElementById('formAdmLogin');
+        if (formAdmLogin) {
+          document.getElementById('btnVerSenha').addEventListener('click', function () { var i = document.getElementById('admSenha'); i.type = i.type === 'password' ? 'text' : 'password'; });
+          formAdmLogin.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if ((document.getElementById('admSenha').value || '').trim() === SENHA_ADM) { admLiberado = true; renderTela(); }
+            else { abrirPop('<h3 class="c-rose">Senha Incorreta</h3><div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn" id="pErrOk">OK</button></div>'); document.getElementById('pErrOk').addEventListener('click', fecharPop); }
+          });
+        }
+        var btnSairAdm = document.getElementById('btnSairAdm');
+        if (btnSairAdm) btnSairAdm.addEventListener('click', function () { admLiberado = false; pecaDestaque = ''; renderTela(); });
+        var btnZerarTudo = document.getElementById('btnZerarTudo');
+        if (btnZerarTudo) btnZerarTudo.addEventListener('click', function () {
+          abrirPop('<h3 class="c-rose">Reiniciar Sistema do Zero</h3><p class="muted">Apaga tudo para começar limpo nos testes.</p><div class="btns" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn" id="zNo">Cancelar</button><button type="button" class="btn btn-rose" id="zYes">Sim, Zerar Tudo</button></div>');
+          document.getElementById('zNo').addEventListener('click', fecharPop);
+          document.getElementById('zYes').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} db = dbVazio(); draftPesoLiquidoNF = ''; draftNF = [{ corte: db.cortes[0] || 'Ancho', qtdCaixas: 1, pesoTotalKg: '' }]; caixaAbertaKey = ''; qtdPecasAb = 5; inicioEtqAb = 1; inicioManualAtivo = false; pesosAb = {}; steaksDraft = [{ corte: db.cortes[0] || 'Ancho', qtd: 1, gramaturaG: 250, pesoKg: '0.250', justificativa: '' }]; salvarDB(); fecharPop(); aba = 'dashboard'; renderTela(); });
+        });
+        document.querySelectorAll('.adm-peso').forEach(function (el) {
+          el.addEventListener('click', function () { var p = db.pecas.find(function (x) { return x.id === el.dataset.id; }); if (p) abrirPopMudarPeso(p); });
+        });
+        document.querySelectorAll('.adm-mover').forEach(function (el) {
+          el.addEventListener('click', function () { var p = db.pecas.find(function (x) { return x.id === el.dataset.id; }); if (p) abrirPopMoverPeca(p); });
+        });
+        document.querySelectorAll('.adm-del').forEach(function (el) {
+          el.addEventListener('click', function () { var p = db.pecas.find(function (x) { return x.id === el.dataset.id; }); if (p) abrirPopExcluirPeca(p); });
+        });
+        document.querySelectorAll('.adm-just').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var h = db.historico.find(function (x) { return x.id === el.dataset.id; }); if (!h) return;
+            abrirPop('<h3 class="c-amb">Editar Justificativa</h3><p class="muted" style="margin-bottom:8px;">' + h.detalhe + '</p><form id="fJs"><label>Justificativa</label><input id="jsIn" type="text" value="' + (h.justificativa || '').replace(/"/g, '&quot;') + '" /><div class="btns" style="justify-content:flex-end;margin-top:10px;"><button type="button" class="btn" id="jsCn">Cancelar</button><button type="submit" class="btn btn-amb">Salvar</button></div></form>');
+            document.getElementById('jsCn').addEventListener('click', fecharPop);
+            document.getElementById('fJs').addEventListener('submit', function (ev) { ev.preventDefault(); h.justificativa = (document.getElementById('jsIn').value || '').trim(); salvarDB(); fecharPop(); renderTela(); });
+          });
+        });
+      }
+
+      var origRender = renderTela;
+      renderTela = function () { origRender(); bindEvents(); };
+      renderTela();
+    })();
+  </script>
+</body>
+</html>
